@@ -18,7 +18,10 @@ export interface Booking {
 
 export type CheckResult = {
   available: boolean;
+  isAvailable?: boolean;
+  reasonCode?: 'invalid_time' | 'past_time' | 'too_long' | 'room_blocked' | 'overlap' | 'available';
   reason?: string;
+  message?: string;
 };
 
 export type FormState = {

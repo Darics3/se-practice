@@ -1,107 +1,137 @@
 export type TimeSlot = {
   start: number;
   end: number;
+  id?: string;
 };
 
-export type AvailabilityCode =
-  | 'available'
-  | 'non-finite'
-  | 'out-of-range'
-  | 'invalid-order'
-  | 'past'
-  | 'too-long'
-  | 'blocked'
-  | 'overlap';
-
-export type AvailabilityDecision =
-  | { available: true; code: 'available' }
-  | { available: false; code: Exclude<AvailabilityCode, 'available'>; conflictIndex?: number };
-
-export type ExplanationReasonCode =
-  | 'available'
+export type ReasonCode =
   | 'invalid_time'
   | 'past_time'
   | 'too_long'
   | 'room_blocked'
-  | 'overlap';
+  | 'overlap'
+  | 'available';
 
-export function availabilityReason({
-  start,
-  end,
-  now,
-  blocked,
-  bookings,
-}: {
-  start: number;
-  end: number;
-  now: number;
-  blocked: boolean;
+export type ExplanationReasonCode = ReasonCode;
+
+export type AvailabilityDecision = {
+  isAvailable: boolean;
+  available: boolean;
+  reasonCode: ReasonCode;
+  code: 'available' | 'non-finite' | 'out-of-range' | 'invalid-order' | 'past' | 'too-long' | 'blocked' | 'overlap';
+  message: string;
+  conflictIndex?: number;
+};
+
+export type AvailabilityInput = {
+  start: number | string;
+  durationMinutes?: number;
+  end?: number;
+  now: number | string;
+  roomBlocked?: boolean;
+  blocked?: boolean;
   bookings: TimeSlot[];
-}): ExplanationReasonCode {
-  const decision = evaluateAvailability({ start, end, now, blocked, bookings });
+};
 
-  if (decision.available) return 'available';
-
-  switch (decision.code) {
-    case 'non-finite':
-    case 'out-of-range':
-    case 'invalid-order':
-      return 'invalid_time';
-    case 'past':
-      return 'past_time';
-    case 'too-long':
-      return 'too_long';
-    case 'blocked':
-      return 'room_blocked';
-    case 'overlap':
-      return 'overlap';
+export function timeToMinutes(time: number | string): number | null {
+  if (typeof time === 'number') {
+    return Number.isFinite(time) ? time : null;
   }
+
+  const match = /^(\d{2}):(\d{2})$/.exec(time);
+  if (!match) return null;
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+
+  return hours * 60 + minutes;
 }
 
-export function evaluateAvailability({
-  start,
-  end,
-  now,
-  blocked,
-  bookings,
-}: {
-  start: number;
-  end: number;
-  now: number;
-  blocked: boolean;
-  bookings: TimeSlot[];
-}): AvailabilityDecision {
-  if (![start, end, now].every(Number.isFinite)) {
-    return { available: false, code: 'non-finite' };
+export function minutesToTime(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return `${String(hours).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
+}
+
+export function evaluateAvailability(input: AvailabilityInput): AvailabilityDecision {
+  const start = timeToMinutes(input.start);
+  const now = timeToMinutes(input.now);
+  const duration = input.durationMinutes ?? (
+    typeof input.start === 'number' && typeof input.end === 'number'
+      ? input.end - input.start
+      : null
+  );
+  const blocked = input.roomBlocked ?? input.blocked ?? false;
+
+  if (
+    typeof duration !== 'number'
+    || !Number.isFinite(duration)
+    || !Number.isInteger(duration)
+    || duration <= 0
+  ) {
+    return unavailable('invalid_time', 'Enter a duration from 1 to 120 minutes.', 'invalid-order');
   }
 
-  if (start < 0 || end > 1440) {
-    return { available: false, code: 'out-of-range' };
+  if (start === null || now === null) {
+    return unavailable('invalid_time', 'Enter valid start and current times in HH:MM format.', 'non-finite');
   }
 
-  if (start >= end) {
-    return { available: false, code: 'invalid-order' };
+  const end = start + duration;
+  if (end > 1440) {
+    return unavailable('invalid_time', 'Enter a duration from 1 to 120 minutes.', 'out-of-range');
   }
 
   if (start <= now) {
-    return { available: false, code: 'past' };
+    return unavailable('past_time', 'Choose a start time later than now.', 'past');
   }
 
-  if (end - start > 120) {
-    return { available: false, code: 'too-long' };
+  if (duration > 120) {
+    return unavailable('too_long', 'A booking can last at most 120 minutes.', 'too-long');
   }
 
   if (blocked) {
-    return { available: false, code: 'blocked' };
+    return unavailable('room_blocked', 'Room A-101 is blocked.', 'blocked');
   }
 
-  const conflictIndex = bookings.findIndex(
+  const conflictIndex = input.bookings.findIndex(
     (booking) => start < booking.end && end > booking.start,
   );
-
   if (conflictIndex !== -1) {
-    return { available: false, code: 'overlap', conflictIndex };
+    const booking = input.bookings[conflictIndex];
+    return unavailable(
+      'overlap',
+      `Overlaps the booking ${minutesToTime(booking.start)}-${minutesToTime(booking.end)}.`,
+      'overlap',
+      conflictIndex,
+    );
   }
 
-  return { available: true, code: 'available' };
+  return {
+    isAvailable: true,
+    available: true,
+    reasonCode: 'available',
+    code: 'available',
+    message: `Room A-101 is available ${minutesToTime(start)}-${minutesToTime(end)}.`,
+  };
+}
+
+export function availabilityReason(input: AvailabilityInput): ReasonCode {
+  return evaluateAvailability(input).reasonCode;
+}
+
+function unavailable(
+  reasonCode: ReasonCode,
+  message: string,
+  code: AvailabilityDecision['code'],
+  conflictIndex?: number,
+): AvailabilityDecision {
+  return {
+    isAvailable: false,
+    available: false,
+    reasonCode,
+    code,
+    message,
+    ...(conflictIndex === undefined ? {} : { conflictIndex }),
+  };
 }

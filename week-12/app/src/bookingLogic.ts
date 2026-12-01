@@ -48,7 +48,10 @@ export function checkAvailability(
   if (!room) {
     return {
       available: false,
+      isAvailable: false,
+      reasonCode: 'room_blocked',
       reason: 'Please select a room.',
+      message: 'Please select a room.',
     };
   }
 
@@ -61,73 +64,19 @@ export function checkAvailability(
   });
 
   if (decision.available) {
-    return { available: true };
+    return {
+      available: true,
+      isAvailable: true,
+      reasonCode: 'available',
+      reason: decision.message,
+      message: decision.message,
+    };
   }
-
-  switch (decision.code) {
-    case 'non-finite':
-      return {
-        available: false,
-        reason: 'Please enter valid times in HH:MM format.',
-      };
-
-    case 'out-of-range':
-      return {
-        available: false,
-        reason: 'Time must be within 00:00–24:00.',
-      };
-
-    case 'invalid-order':
-      return {
-        available: false,
-        reason: 'Start time must be before end time.',
-      };
-
-    case 'past':
-      return {
-        available: false,
-        reason: 'Start time must be after the current time.',
-      };
-
-    case 'too-long':
-      return {
-        available: false,
-        reason: 'Bookings cannot be longer than 120 minutes.',
-      };
-
-    case 'blocked':
-      return {
-        available: false,
-        reason: `${room.name} is blocked — ${
-          room.blockedReason ?? 'unavailable'
-        }.`,
-      };
-
-    case 'overlap': {
-      const conflict =
-        decision.conflictIndex === undefined
-          ? undefined
-          : roomBookings[decision.conflictIndex];
-
-      if (conflict) {
-        return {
-          available: false,
-          reason: `Overlaps "${conflict.title}" (${minutesToTime(
-            conflict.start,
-          )}–${minutesToTime(conflict.end)}).`,
-        };
-      }
-
-      return {
-        available: false,
-        reason: 'The requested time overlaps an existing booking.',
-      };
-    }
-
-    default:
-      return {
-        available: false,
-        reason: 'Unavailable.',
-      };
-  }
+  return {
+    available: false,
+    isAvailable: false,
+    reasonCode: decision.reasonCode,
+    reason: decision.message,
+    message: decision.message,
+  };
 }
