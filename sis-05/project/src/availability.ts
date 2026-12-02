@@ -34,9 +34,15 @@ export type AvailabilityInput = {
 };
 
 export function timeToMinutes(time: number | string): number | null {
-  if (typeof time === 'number') {
-    return Number.isFinite(time) ? time : null;
-  }
+
+if (typeof time === 'number') {
+  return Number.isFinite(time) &&
+    Number.isInteger(time) &&
+    time >= 0 &&
+    time < 1440
+    ? time
+    : null;
+}
 
   const match = /^(\d{2}):(\d{2})$/.exec(time);
   if (!match) return null;

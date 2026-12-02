@@ -76,4 +76,20 @@ describe('Smart Campus availability contract', () => {
   test('booking ending after 24:00 is invalid', () => {
     expect(check('23:30', 60).reasonCode).toBe('invalid_time');
   });
+
+  test.each([
+    { label: 'negative start', start: -1, now: 540 },
+    { label: 'negative current time', start: 600, now: -1 },
+    { label: 'current time after 24:00', start: 600, now: 1500 },
+  ])('R1 invalid numeric time: $label', ({ start, now }) => {
+    const result = evaluateAvailability({
+      start,
+      durationMinutes: 30,
+      now,
+      roomBlocked: false,
+      bookings: [],
+    });
+
+    expect(result.reasonCode).toBe('invalid_time');
+  });
 });

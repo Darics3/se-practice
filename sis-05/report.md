@@ -206,17 +206,108 @@ Browserslist warning: caniuse-lite is outdated.
 How you made sure the assistant could not modify files, and what it was given:
 
 <!-- Write below this line -->
+I used GitHub Copilot in read-only chat mode and provided project files for inspection. The prompt explicitly prohibited file modifications, command execution, package installation and invented test results. After the review, I ran git status --short. The output was empty, confirming that the working tree had no changes.
 
 What you sent, exactly:
 
 ```text
-(paste here)
+Act as a read-only software risk reviewer. Review the attached Smart Campus project files and propose at least 6 potential risks across at least 3 categories: correctness, maintainability, security, dependency, and agent operations.
+
+For each finding, provide its category, affected file and function, concrete evidence, potential consequence, and a way I can independently verify it.
+
+Prioritize risks that can be reproduced and fixed with targeted regression tests.
+
+Do not modify any files, execute commands, install packages, or invent successful test results. Clearly distinguish confirmed evidence from hypotheses. Do not claim a risk is verified unless the supplied source directly supports it.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+ ## Findings
+
+ ### 1. Numeric times bypass HH:MM range validation
+
+- **Category:** Correctness
+- **Affected file/function:** `availability.ts`, `timeToMinutes`
+- **Evidence—confirmed:** The numeric branch accepts every finite number; it only rejects `NaN` and infinity. It does not require a numeric time to be between `0` and `1439`.
+- **Consequence:** Numeric inputs such as `-10`, `1500`, or `1e9` may receive classifications other than `invalid_time`, even though strings require valid HH:MM ranges.
+- **Independent verification:** Add focused tests:
+  - `evaluateAvailability({ start: -1, durationMinutes: 30, now: 540, bookings: [] })`
+  - `evaluateAvailability({ start: 1500, durationMinutes: 30, now: 540, bookings: [] })`
+  - Both should return `invalid_time`; expected behavior must be explicitly approved first.
+
+ ### 2. Too-long durations can receive a boundary-dependent reason code
+
+- **Category:** Correctness
+- **Affected file/function:** `availability.ts`, `evaluateAvailability`
+- **Evidence—confirmed:** Out-of-range checking occurs before the `duration > 120` check. Therefore, a 121-minute duration at `11:30` returns `too_long`, but at `23:30` it returns `invalid_time` because the proposed end exceeds 1440.
+- **Consequence:** The reason code depends on start time rather than consistently identifying that duration is the primary violation.
+- **Regression test:** Add cases for 121-minute durations at `11:30` and `23:30`, plus a rule defining which violation should take precedence.
+
+ ### 3. `past_time` takes precedence over `too_long`
+
+- **Category:** Correctness
+- **Affected file/function:** `availability.ts`, `evaluateAvailability`
+- **Evidence—confirmed:** Past-start validation occurs before duration validation. A past start combined with a 121-minute duration returns `past_time`, not `too_long`.
+- **Consequence:** Callers cannot reliably identify whether the duration or start-time constraint caused rejection.
+- **Independent verification:** Test `start = "08:00"`, `now = "09:00"`, `durationMinutes = 121`, and document the intended precedence in a contract test.
+
+ ### 4. Availability data can be mutated inconsistently across entry paths
+
+- **Category:** Maintainability
+- **Affected file/function:** `availability.ts`, overlap logic; `bookingLogic.ts`, `overlapsExisting`
+- **Evidence—confirmed:** Overlap behavior is implemented in two places using different surrounding APIs. `evaluateAvailability` uses `findIndex`, while `overlapsExisting` uses `find`; neither currently delegates to a shared overlap helper.
+- **Consequence:** Future edits could make direct availability checks and booking-result mapping disagree about boundary overlaps or malformed bookings.
+- **Independent verification:** Add identical boundary cases to both functions’ contract tests, including touching intervals and overlapping intervals.
+
+ ### 5. The UI can only evaluate one hard-coded room state
+
+- **Category:** Correctness / maintainability
+- **Affected file/function:** `App.tsx`, `App`; `App.tsx`, room display
+- **Evidence—confirmed:** The component uses static `bookings`, displays `rooms[0]`, and exposes a local checkbox for `roomBlocked`. It has no room-selection or server-backed room state.
+- **Consequence:** As data or room count changes, availability results may remain tied to Room A-101 rather than the room being displayed or managed.
+- **Independent verification:** Modify the supplied source only as a future test setup and verify that selecting or changing room metadata does not alter the availability calculation; a UI test should cover room selection or absence of that feature.
+
+ ### 6. Contract tests do not cover malformed numeric ranges or reason precedence
+
+- **Category:** Maintainability
+- **Affected file/function:** `contract.test.ts`, `Smart Campus availability contract`
+- **Evidence—confirmed:** The supplied tests cover zero, fractional, 121-minute, past, overlap, blocked, adjacent, and mutation cases, but not numeric out-of-range values or combined-violation precedence.
+- **Consequence:** The risks above may regress without a failing automated test.
+- **Independent verification:** Add one table-driven test for numeric range, plus one test for `past_time`/\`too_long\` precedence and one for 24:00 boundary precedence.
+
+ ### 7. Client-controlled blocked state and static bookings cannot ensure integrity
+
+- **Category:** Security
+- **Affected file/function:** `App.tsx`, `roomBlocked`; `App.tsx`, `handleSubmit`
+- **Evidence—confirmed:** Blocking is a checkbox maintained entirely in React state, while availability and booking data are supplied by local module data and input fields.
+- **Consequence:** This is not suitable as a security boundary. A real deployment would need authoritative server-side room and booking state; otherwise a user could control the local result.
+- **Status:** Hypothesis for production exposure. **Confirmed** for current architecture.
+- **Independent verification:** Trace a browser submission using changed checkbox state and confirm the decision changes only locally; then test against a server API if/when one exists.
+
+ ### 8. Dependency reproducibility cannot be confirmed from the supplied metadata
+
+- **Category:** Dependency
+- **Affected file/function:** `package.json`, dependencies and devDependencies
+- **Evidence—confirmed:** Package versions use caret ranges, such as React `^18.3.1` and Vite `^5.4.2`.
+- **Hypothesis:** Without a supplied lockfile, `npm ci` may fail or resolve less predictably if no lockfile exists in the project. This remains unconfirmed by the source.
+- **Consequence:** Repeated installs or CI runs may produce different dependency graphs.
+- **Independent verification:** A reviewer can inspect the project directory for `package-lock.json` and, with no changes or installs, confirm whether an existing lockfile is valid. Do not run `npm ci` or `npm audit fix`; this is a read-only review.
+
+ ### 9. A dependency update could escape review despite the agent restrictions
+
+- **Category:** Agent operations
+- **Affected file/function:** `AGENTS.md`, forbidden actions
+- **Evidence—confirmed:** The instructions forbid dependency changes without explicit review and approval and prohibit `npm audit fix`/\`npm audit fix --force\`. This does not appear to be enforced by repository tooling in the supplied files.
+- **Consequence:** An agent or contributor could interpret routine audit output as authorization to modify the dependency tree.
+- **Independent verification:** Review any proposed diff before installation or modification; verify that `package.json` and the lockfile remain unchanged unless explicit approval is recorded.
+
+ ### 10. Documentation says to run a build before completion, but no test-run outcome is supplied
+
+- **Category:** Agent operations
+- **Evidence—confirmed:** `AGENTS.md` requires Vitest, lint, typecheck, build, and acceptance-criteria checks. The supplied review includes no evidence that these checks passed.
+- **Consequence:** Claiming the project is healthy or regression-free would be unsupported.
+- **Independent verification:** Run the prescribed checks only after the review environment is authorized. Record actual exit statuses and failing output; do not report success based on source inspection.
 ```
 
 ### 5.2 The findings, investigated
@@ -226,11 +317,15 @@ At least **five**, across at least **three** categories: `correctness`, `maintai
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Numeric times bypass range validation | correctness | Inspected `project/src/availability.ts`, lines 36-46 | confirmed | Numeric values are accepted if finite, while strings have explicit HH:MM range checks. Invalid numeric starts can receive an incorrect reason code. |
+| 2 | Too-long duration has different errors near midnight | correctness | Inspected `evaluateAvailability()` and its validation order | unsupported | The contract intentionally checks invalid end times before duration over 120 minutes. This is expected priority, not a confirmed defect. |
+| 4 | Overlap logic is duplicated | maintainability | Inspected `project/src/availability.ts` and `project/src/bookingLogic.ts` | confirmed | One function uses `findIndex`, while another uses `find` with a separate overlap expression. The current rules agree, but duplicated logic creates maintenance risk. |
+| 6 | Some edge cases are missing from contract tests | maintainability | Reviewed `project/src/contract.test.ts` and the 47 passing tests | confirmed | Existing tests do not directly cover negative numeric starts or invalid numeric current times. |
+| 7 | Room status is controlled locally | security | Reviewed the UI design and `project/src/App.tsx` | plausible | The current application is a fictional local checker. A real booking system would require server-side authority, but no production deployment was tested. |
+| 8 | Missing dependency lockfile | dependency | Ran `Test-Path .\package-lock.json` and previously ran `npm ci` | unsupported | The lockfile exists and npm ci successfully installed 303 packages. Copilot's assumption about a missing lockfile was incorrect. |
+| 9 | Agent restrictions lack automatic enforcement | agent operations | Reviewed `project/AGENTS.md` | plausible | The file forbids unapproved dependency changes, but automatic enforcement has not been independently verified. |
+| 10 | No evidence of successful test runs | agent operations | Ran Vitest, ESLint, TypeScript checking and Vite build | unsupported | All 47 tests passed, and lint, typecheck and build completed successfully. Copilot did not have these results during its review. |
+
 
 ---
 
@@ -243,18 +338,22 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | | | | | | | | | | | |
-| R2 | | | | | | | | | | | |
-| R3 | | | | | | | | | | | |
-| R4 | | | | | | | | | | | |
-| R5 | | | | | | | | | | | |
+| R1 | correctness | Numeric times lack range validation → invalid input is accepted or misclassified → incorrect availability decision. | `project/src/availability.ts` | `timeToMinutes()` accepts any finite number. Negative numeric start can return `past_time` instead of `invalid_time`. | confirmed | 2 | 3 | 6 | Validate numeric times and add regression tests. | Repo owner | Test negative start and current time before and after the fix. |
+| R2 | maintainability | Overlap checks are duplicated → future changes may diverge → inconsistent booking decisions. | `project/src/availability.ts`, `project/src/bookingLogic.ts` | One function uses `findIndex`, another uses `find`; both implement overlap conditions separately. | confirmed | 2 | 2 | 4 | Reuse one overlap helper and test both entry paths. | Repo owner | Compare overlapping and adjacent cases for both functions. |
+| R3 | maintainability | Missing numeric-range regression tests → future changes may go unchecked → defects remain undetected. | `project/src/contract.test.ts` | Existing contract tests do not cover negative numeric start or invalid numeric current time. | confirmed | 1 | 2 | 2 | Add focused boundary tests. | Repo owner | Run the new tests and the complete Vitest suite. |
+| R4 | security | Local room status controls booking decisions → a real deployment could trust manipulated client state → incorrect authoritative results. | `project/src/App.tsx` | Room status is controlled by a local checkbox; no server-backed booking authority was verified. | plausible | 1 | 3 | 3 | Require server-side validation before production use. | Repo owner | Verify authoritative booking decisions if a backend is introduced. |
+| R5 | agent operations | Agent restrictions exist only in documentation → unreviewed dependency changes may occur → unsafe or incompatible updates. | `project/AGENTS.md` | AGENTS.md forbids unapproved dependency changes; automated enforcement has not been verified. | plausible | 2 | 2 | 4 | Require human diff review and dependency approval. | Repo owner | Inspect package changes and review requirements before merge. |
+| R6 | dependency | Vulnerable installed dependencies remain → affected tooling may be exposed under certain conditions → security or reliability problems. | `project/package-lock.json` | `npm ci` reported 24 vulnerabilities, including 3 critical. Actual exploitability was not established. | confirmed | 1 | 3 | 3 | Review advisories and plan approved dependency updates. | Repo owner | Run npm audit, inspect affected packages and repeat tests after approved updates. |
 
 ### 6.2 The top two for action
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R?** —
-2. **R?** —
+
+1. **R1 — Numeric time validation (6/9).** This is the highest confirmed risk. The numeric input branch does not check valid time boundaries. It may return an incorrect reason code. I will add a failing regression test first and then correct the validation.
+
+2. **R2 — Duplicated overlap logic (4/9).** Both availability.ts and bookingLogic.ts implement overlap checks separately. They currently agree, but future modifications could cause inconsistent results. I will examine whether a shared helper can reduce this risk and add targeted verification.
+
 
 ---
 
@@ -266,26 +365,34 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 | Row | What | yes / no | Evidence |
 | --- | --- | --- | --- |
-| 1a | Tests, one command | | |
-| 1b | Lint or type check | | |
-| 1c | Build or run from a clean copy | | |
-| 1d | Pinned dependencies | | |
-| 2a | README accurate | | |
-| 2b | Reproducible setup | | |
-| 2c | `AGENTS.md` with safe commands and forbidden actions | | |
-| 3a | CI | | |
-| 3b | Logging an agent can read | | |
-| 3c | Security safeguards | | |
-| 3d | Review gate before merge | | |
+| 1a | Tests, one command | yes | `project/package.json` and `project/src/*.test.ts`. `npx vitest run` passed 47/47 tests. |
+| 1b | Lint or type check | yes | `npm run lint` and `npm run typecheck` completed successfully. |
+| 1c | Build or run from a clean copy | yes | The project was copied unchanged; after `npm ci`, `npm run build` completed successfully. |
+| 1d | Pinned dependencies | yes | `project/package-lock.json` records resolved dependency versions. |
+| 2a | README accurate | no | `project/README.md` is missing. The assignment README exists outside the application but does not document its setup. |
+| 2b | Reproducible setup | no | Setup commands are in `AGENTS.md`, but there is no project README with complete setup instructions for a new contributor. |
+| 2c | `AGENTS.md` with safe commands and forbidden actions | yes | `project/AGENTS.md` includes seven sections and four forbidden actions. Copilot summarized the restrictions correctly. |
+| 3a | CI | no | No CI workflow was included in the copied project. Automated checks on every push have not been demonstrated. |
+| 3b | Logging an agent can read | yes | Vitest, ESLint, TypeScript and Vite provide readable command-line output and errors. |
+| 3c | Security safeguards | no | Input validation exists and npm audit was run, but automated secret scanning was not demonstrated. |
+| 3d | Review gate before merge | yes | `project/AGENTS.md` requires human approval before merging pull requests. Automated enforcement has not been verified. |
+
 
 ### 7.2 The level and the missing evidence
 
-**Level:** (0, 1, 2 or 3 — by the 80% rule)
+**Level:** 1 (0, 1, 2 or 3 — by the 80% rule)
+
+Level 1: 4/4 requirements met (100%).
+
+Level 2: 1/3 requirements met (33%). The 80% rule is not satisfied.
+
+Level 3: Not reached because Level 2 is incomplete.
 
 **Missing evidence for the next level:**
 
 <!-- Name the rows and what would have to exist. -->
--
+- 2a: A project-specific README.md with accurate information about the application.
+- 2b: Complete setup and testing instructions in the project README, verified from a clean environment.
 
 ---
 
@@ -293,20 +400,82 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 ### 8.1 The first mitigation
 
-**Risk:** R?
+**Risk:** R1
 
 **What I changed, and what I rejected from the assistant's proposal:**
-
+I updated `project/src/availability.ts`, specifically `timeToMinutes()`. Numeric times must now be finite integers between 0 and 1439. I added three regression cases in `contract.test.ts`. I kept the existing validation priority unchanged and did not introduce unrelated refactoring or dependency changes.
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
+Command: npx vitest run src/contract.test.ts -t "R1"
+
+Before the fix:
+R1 negative start: FAIL
+R1 negative current time: FAIL
+R1 current time after 24:00: FAIL
+3 failed, 10 skipped
+
+After the fix:
+3 passed, 10 skipped
+
+Full suite after the fix:
+50 passed, 0 failed
+Lint: completed with TypeScript version warning
+Typecheck: passed
+Build: passed with Browserslist warning
 ```
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+diff --git a/sis-05/project/src/availability.ts b/sis-05/project/src/availability.ts
+index 1eed146..c56ef5f 100644
+--- a/sis-05/project/src/availability.ts
++++ b/sis-05/project/src/availability.ts
+@@ -34,9 +34,15 @@ export type AvailabilityInput = {
+ };
+ 
+ export function timeToMinutes(time: number | string): number | null {
+-  if (typeof time === 'number') {
+-    return Number.isFinite(time) ? time : null;
+-  }
++
++if (typeof time === 'number') {
++  return Number.isFinite(time) &&
++    Number.isInteger(time) &&
++    time >= 0 &&
++    time < 1440
++    ? time
++    : null;
++}
+ 
+   const match = /^(\d{2}):(\d{2})$/.exec(time);
+   if (!match) return null;
+diff --git a/sis-05/project/src/contract.test.ts b/sis-05/project/src/contract.test.ts
+index bb4f430..1f0ca11 100644
+--- a/sis-05/project/src/contract.test.ts
++++ b/sis-05/project/src/contract.test.ts
+@@ -76,4 +76,20 @@ describe('Smart Campus availability contract', () => {
+   test('booking ending after 24:00 is invalid', () => {
+     expect(check('23:30', 60).reasonCode).toBe('invalid_time');
+   });
++
++  test.each([
++    { label: 'negative start', start: -1, now: 540 },
++    { label: 'negative current time', start: 600, now: -1 },
++    { label: 'current time after 24:00', start: 600, now: 1500 },
++  ])('R1 invalid numeric time: $label', ({ start, now }) => {
++    const result = evaluateAvailability({
++      start,
++      durationMinutes: 30,
++      now,
++      roomBlocked: false,
++      bookings: [],
++    });
++
++    expect(result.reasonCode).toBe('invalid_time');
++  });
+ });
 ```
 
 ### 8.2 The second mitigation
