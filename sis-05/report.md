@@ -483,15 +483,33 @@ index bb4f430..1f0ca11 100644
 **Risk:** R2
 
 **What I changed, and what I rejected from the assistant's proposal:**
-I removed duplicated overlap conditions from `availability.ts` and `bookingLogic.ts`. Both now call the shared `intervalsOverlap()` function in `overlap.ts`.
 
-I added five tests in `overlap.test.ts` covering overlapping, adjacent, contained and separate intervals.
-
-I kept the existing booking rules, function return types and conflict index behaviour unchanged. I did not make unrelated changes to dependencies or booking validation.
+I replaced duplicated overlap conditions in availability.ts and bookingLogic.ts with one shared function in overlap.ts. I added five regression tests covering overlapping, adjacent, contained and separate intervals. I preserved existing booking behaviour and return values. I did not treat the missing-module error as proof of an incorrect booking calculation.
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
+Command: npx vitest run src/overlap.test.ts
+
+Before creating overlap.ts:
+FAIL src/overlap.test.ts
+Error: Failed to load url ./overlap
+Test Files: 1 failed
+Tests: no tests executed
+
+This was a missing-module failure, not a failed behavioural assertion.
+
+After creating overlap.ts:
+5 tests passed.
+
+After integration:
+55 tests passed across 4 files.
+Lint, typecheck and build completed.
+```
+
+The diff (`git diff`):
+
+```diff
 diff --git a/sis-05/project/src/availability.ts b/sis-05/project/src/availability.ts
 index c56ef5f..f0f4ef5 100644
 --- a/sis-05/project/src/availability.ts
@@ -682,24 +700,33 @@ The application remains a local demonstration rather than a production booking s
 
 | Safeguard | For this project |
 | --- | --- |
-| The task | |
-| Isolation (branch or worktree) | |
-| Allowed files | |
-| Commands | |
-| Time limit | |
-| Prohibited operations | |
-| Required artifacts | |
-| Human approval, failure and rollback | |
+| The task | Ask a background agent to review and extend regression test coverage for numeric time validation (R1) and booking overlaps (R2). The agent must preserve the current booking contract. |
+| Isolation (branch or worktree) | Use a separate Git worktree on branch `agent/booking-tests`, created from `sis-05`. Never work directly on `main` or the reviewed branch. |
+| Allowed files | Only `project/src/contract.test.ts` and `project/src/overlap.test.ts` may be modified. Other source files may be read but not changed. |
+| Commands | Allow `git status`, `git diff`, `git diff --check`, `npx vitest run`, `npm run lint`, `npm run typecheck` and `npm run build`. Use existing dependencies. |
+| Time limit | Maximum 20 minutes per task. Stop at the limit and report completed and unfinished work. |
+| Prohibited operations | No access to secrets, no production deployment, no destructive commands, no dependency installation or upgrades without approval, and no autonomous push or merge. |
+| Required artifacts | Produce a change summary, complete Git diff, actual test output, lint/typecheck/build results and notes about remaining R1/R2 risks. Report any failures without hiding them. |
+| Human approval, failure and rollback | The repository owner reviews the diff and test results before accepting changes. On failure, stop and preserve logs. Reject the agent branch or revert its changes after human review; never modify `main` automatically. |
+
 
 ### 9.2 Release decision
 
-**Decision:** GO / CONDITIONAL / NO-GO
+**Decision:** CONDITIONAL
 
 <!-- Keep one word above. GO is not allowed while any confirmed risk still scores 6 or more.
      Then 80-150 words: the test evidence, the register, the readiness level. Name at least two
      risk IDs. -->
 
 <!-- Write your justification below this line -->
+
+I would allow this version only as a classroom demonstration, not as a production booking service. After mitigating R1 (numeric time validation) and R2 (duplicated overlap logic), all 55 automated tests passed. Lint, typecheck and production build also completed successfully, although tooling warnings remain.
+
+R1's risk score decreased from 6 to 3, and R2's score decreased from 4 to 2. No remaining confirmed risk scores 6 or higher.
+
+However, R6 records 24 dependency vulnerabilities reported by npm, and R4 identifies a plausible client-side trust limitation. Agent readiness remains at Level 1 because project documentation is incomplete.
+
+Before a real release, the repository owner must review dependency advisories, document reproducible setup, introduce CI checks and verify server-side booking authority.
 
 ---
 
@@ -716,7 +743,15 @@ The application remains a local demonstration rather than a production booking s
      were flaky was unsupported: ten runs, ten passes." -->
 
 <!-- Write your reflection below this line -->
+I used AI to help review my Smart Campus project, but I did not accept every suggestion without checking it. First, I established a baseline with 47 passing tests and prepared repository instructions in AGENTS.md. Then I asked Copilot to identify possible risks without modifying the files.
 
+Copilot suggested ten findings. Some were useful, but others were incorrect or not actual defects. For example, it claimed that the dependency lockfile might be missing. I checked the repository and confirmed that package-lock.json existed. I also checked the validation order against the existing booking contract instead of changing it automatically.
+
+The most useful finding was the numeric time validation issue. I added three regression tests and confirmed that they failed before fixing the code. After updating timeToMinutes(), all three passed. For the second mitigation, I replaced duplicated overlap conditions with one shared function. The first test run failed because the new module was missing, not because an existing booking calculation was wrong. After implementing the function, five new tests passed.
+
+The final test suite had 55 passing tests. Lint, typecheck and build also completed, although some tooling warnings remained.
+
+I learned that AI can identify useful problems and suggest improvements, but its findings must be verified using actual source code and test results. I also learned that AGENTS.md alone cannot enforce safety rules. Human review, limited permissions and clear approval requirements are still important. I would not release this application to production without addressing the remaining risks.
 ---
 
 ## 11. AI evidence appendix
@@ -727,37 +762,40 @@ At least **three** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | GitHub Copilot Chat, 2 December 2026 |
+| Exact model | Fusion (`mai-code-2-flash`) |
+| Prompt (summary) | I asked Copilot to perform a read-only risk review of the Smart Campus application, using AGENTS.md and the selected source files. I requested at least six risks across three categories, with evidence and independent verification steps. I explicitly prohibited file changes, command execution and invented test results. |
+| Output I used | Copilot returned ten candidate findings. I investigated the numeric time validation, duplicated overlap logic, missing test cases, client-side limitations and dependency claims. |
+| Problems I found in it | Copilot suggested that the dependency lockfile might be missing, but `package-lock.json` existed. It also treated some validation-priority behaviour as a potential defect, although that order matched the existing contract. |
+| Changes I made | I classified the findings as confirmed, plausible or unsupported in section 5.2. I used the confirmed findings to prepare risk IDs R1 and R2 and their mitigation plans. |
+| How I verified it | I inspected availability.ts and bookingLogic.ts, checked that package-lock.json existed, and ran the project tests. Later, three R1 regression tests failed before the fix and passed after it. The final suite passed 55 tests. |
+
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | ChatGPT, 2 December 2026 |
+| Exact model | GPT-6 |
+| Prompt (summary) | I shared the availability.ts validation code and the failing R1 test results, then requested guidance for correcting invalid numeric time handling without changing the booking contract. |
+| Output I used | The assistant suggested checking that numeric times are finite integers within the range 0 to 1439 and adding three targeted regression cases. |
+| Problems I found in it | The proposed change alone was not proof of correctness. It needed to be checked against the existing contract and all previous tests. |
+| Changes I made | I updated timeToMinutes() in availability.ts and added three R1 cases to contract.test.ts. |
+| How I verified it | Before the fix, all three R1 tests failed. After the fix, all three passed. The full suite passed 50 tests, and lint, typecheck and build completed. The fix was committed as 1aafb32. |
+
 
 ### 11.3 Exchange 3
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | ChatGPT, 2 December 2026 |
+| Exact model | GPT-6 |
+| Prompt (summary) | I provided the duplicated booking-overlap conditions from availability.ts and bookingLogic.ts and requested help replacing them with one shared function while preserving the existing behaviour. |
+| Output I used | The assistant proposed intervalsOverlap() in a separate overlap.ts file, five test cases and changes to both existing callers. |
+| Problems I found in it | The initial failing run was caused by a missing module. No tests executed, so it did not prove that the original overlap calculations were incorrect. |
+| Changes I made | I created overlap.ts and overlap.test.ts. I replaced the duplicated overlap expressions in availability.ts and bookingLogic.ts with calls to the shared helper. |
+| How I verified it | Five new overlap tests passed, including adjacent booking boundaries. The complete suite passed 55 tests. Lint, typecheck and build completed successfully. The change was committed as 80eb39e. |
+
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 

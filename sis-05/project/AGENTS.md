@@ -77,3 +77,4 @@ Additional requirements:
 - Do not automatically apply `npm audit fix` or `npm audit fix --force`.
 - Do not merge pull requests without human approval.
 - Show proposed changes and diffs for review before accepting them.
+- Never read, copy, expose, share, or commit secrets, passwords, API keys, tokens, or credentials.
