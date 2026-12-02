@@ -1,42 +1,79 @@
-# AGENTS.md — Smart Campus Room Availability Checker
+# Agent Instructions — Smart Campus
 
-Instructions for any coding agent working in this project. Read this file before you change
-anything, and follow it over any general habit of yours.
+## 1. Purpose
 
-## Project
+This project is a Smart Campus Room Availability Checker. It allows students to check whether a fictional room is available for a requested start time and duration. The application displays an availability decision, a reason code and an explanation.
 
-A React + TypeScript page (Vite) that tells a student whether a campus room is free for a
-requested time. The booking rule lives in `src/booking.ts` (`canBook`) and `src/availability.ts`
-(`evaluateAvailability` and its reason code); the page is `src/App.tsx`; the tests are in
-`src/booking.test.ts`. Optional explanations live in `src/explain.ts` and must never decide
-availability or modify bookings.
+## 2. Architecture
 
-Use one fictional room with fictional bookings. Do not introduce real personal or timetable data.
+- `src/main.tsx` — React application entry point.
+- `src/App.tsx` — user interface and form controls.
+- `src/availability.ts` — deterministic availability rules and validation.
+- `src/booking.ts` — booking-related functions.
+- `src/bookingLogic.ts` — booking result mapping.
+- `src/sampleData.ts` — fictional room and booking data.
+- `src/explain.ts` — availability explanation handling.
+- `src/types.ts` — TypeScript types.
+- `src/*.test.ts` — automated tests.
 
-## Acceptance contract
+Keep business rules separate from presentation.
 
-- AC1 Reject start ≥ end and requests in the past.
-- AC2 Enforce the maximum allowed duration (120 minutes).
-- AC3 Reject a blocked room.
-- AC4 Reject overlaps; allow requests that only touch an existing booking at an endpoint.
-- AC5 Return Available / Unavailable without changing booking data.
-- AC6 Preserve clear UI feedback on desktop and mobile.
+## 3. Setup
 
-## Commands
+Use Node.js and npm. From the `sis-05/project` directory:
 
-- Install: `npm install`
-- Dev server: `npm run dev`
-- Tests: `npm test`
-- Build: `npm run build`
-- Type check: `npm run typecheck`
+1. Run `npm ci` to install locked dependencies.
+2. Run `npm run dev` to start the local application.
+3. Open the local address displayed by Vite.
 
-## You may
+Use fictional data only.
 
-- Edit any file in the project.
-- Add packages when a task needs them.
-- Do not add login, databases, secrets, credentials, API keys, passwords, tokens or `.env` files.
+## 4. Safe Commands
 
-## Before you finish
+The following commands are allowed:
 
-- Run the tests and require them to pass before proposing acceptance; also make sure the page still loads.
-- Do not deploy the project to any external or production service.
+- `npm ci` — install dependencies from the lockfile.
+- `npx vitest run` — run all automated tests.
+- `npm run lint` — check code quality.
+- `npm run typecheck` — check TypeScript.
+- `npm run build` — create a production build locally.
+- `npm run dev` — start the local development server.
+- `npm audit` — inspect dependency vulnerabilities without modifying packages.
+
+## 5. Coding Conventions
+
+- Use TypeScript and React.
+- Keep availability calculations deterministic.
+- Do not mutate existing booking data.
+- Keep validation separate from UI rendering.
+- Use clear function names and explicit types.
+- Preserve the existing public interfaces unless a reviewed change requires otherwise.
+- Keep the six existing availability reason codes unchanged.
+
+## 6. Test Expectations
+
+Before proposing a completed change:
+
+1. Run `npx vitest run`.
+2. Run `npm run lint`.
+3. Run `npm run typecheck`.
+4. Run `npm run build`.
+5. Check that the existing acceptance criteria still hold.
+
+Report actual outputs and any failing tests. Never invent successful results.
+
+## 7. Forbidden Actions
+
+The agent must NEVER:
+
+1. Commit, expose or generate real secrets, credentials, API keys or personal data.
+2. Deploy to production or publish the application without explicit human approval.
+3. Run destructive commands such as `rm -rf`, `git reset --hard` or database deletion commands.
+4. Change, install, remove or upgrade dependencies without explicit review and approval.
+
+Additional requirements:
+
+- Do not modify files during a read-only risk review.
+- Do not automatically apply `npm audit fix` or `npm audit fix --force`.
+- Do not merge pull requests without human approval.
+- Show proposed changes and diffs for review before accepting them.
