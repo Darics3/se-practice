@@ -1,3 +1,6 @@
+
+import { intervalsOverlap } from './overlap';
+
 export type TimeSlot = {
   start: number;
   end: number;
@@ -100,9 +103,10 @@ export function evaluateAvailability(input: AvailabilityInput): AvailabilityDeci
     return unavailable('room_blocked', 'Room A-101 is blocked.', 'blocked');
   }
 
+
   const conflictIndex = input.bookings.findIndex(
-    (booking) => start < booking.end && end > booking.start,
-  );
+  (booking) => intervalsOverlap(start, end, booking.start, booking.end),);
+
   if (conflictIndex !== -1) {
     const booking = input.bookings[conflictIndex];
     return unavailable(

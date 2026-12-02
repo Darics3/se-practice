@@ -434,7 +434,7 @@ index 1eed146..c56ef5f 100644
 +++ b/sis-05/project/src/availability.ts
 @@ -34,9 +34,15 @@ export type AvailabilityInput = {
  };
- 
+
  export function timeToMinutes(time: number | string): number | null {
 -  if (typeof time === 'number') {
 -    return Number.isFinite(time) ? time : null;
@@ -448,7 +448,7 @@ index 1eed146..c56ef5f 100644
 +    ? time
 +    : null;
 +}
- 
+
    const match = /^(\d{2}):(\d{2})$/.exec(time);
    if (!match) return null;
 diff --git a/sis-05/project/src/contract.test.ts b/sis-05/project/src/contract.test.ts
@@ -480,20 +480,141 @@ index bb4f430..1f0ca11 100644
 
 ### 8.2 The second mitigation
 
-**Risk:** R?
+**Risk:** R2
 
 **What I changed, and what I rejected from the assistant's proposal:**
+I removed duplicated overlap conditions from `availability.ts` and `bookingLogic.ts`. Both now call the shared `intervalsOverlap()` function in `overlap.ts`.
+
+I added five tests in `overlap.test.ts` covering overlapping, adjacent, contained and separate intervals.
+
+I kept the existing booking rules, function return types and conflict index behaviour unchanged. I did not make unrelated changes to dependencies or booking validation.
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
-```
+diff --git a/sis-05/project/src/availability.ts b/sis-05/project/src/availability.ts
+index c56ef5f..f0f4ef5 100644
+--- a/sis-05/project/src/availability.ts
++++ b/sis-05/project/src/availability.ts
+@@ -1,3 +1,6 @@
++
++import { intervalsOverlap } from './overlap';
++
+ export type TimeSlot = {
+   start: number;
+   end: number;
+@@ -100,9 +103,10 @@ export function evaluateAvailability(input: AvailabilityInput): AvailabilityDeci
+     return unavailable('room_blocked', 'Room A-101 is blocked.', 'blocked');
+   }
 
-The diff (`git diff`):
++
+   const conflictIndex = input.bookings.findIndex(
+-    (booking) => start < booking.end && end > booking.start,
+-  );
++  (booking) => intervalsOverlap(start, end, booking.start, booking.end),);
++
+   if (conflictIndex !== -1) {
+     const booking = input.bookings[conflictIndex];
+     return unavailable(
+diff --git a/sis-05/project/src/bookingLogic.ts b/sis-05/project/src/bookingLogic.ts
+index bbc0605..ceb5f93 100644
+--- a/sis-05/project/src/bookingLogic.ts
++++ b/sis-05/project/src/bookingLogic.ts
+@@ -1,6 +1,8 @@
+ import type { Room, Booking, CheckResult } from './types';
+ import { evaluateAvailability } from './availability';
 
-```text
-(paste here)
++import { intervalsOverlap } from './overlap';
++
+ export function timeToMinutes(time: string): number | null {
+   const match = /^(\d{2}):(\d{2})$/.exec(time);
+   if (!match) return null;
+@@ -30,14 +32,18 @@ export function formatDuration(min: number): string {
+   return `${h} hr ${m} min`;
+ }
+
++
+ export function overlapsExisting(
+   start: number,
+   end: number,
+   existing: Booking[],
+ ): Booking | null {
+-  return existing.find((b) => start < b.end && b.start < end) ?? null;
++  return existing.find(
++    (b) => intervalsOverlap(start, end, b.start, b.end),
++  ) ?? null;
+ }
+
++
+ export function checkAvailability(
+   startMin: number,
+   endMin: number,
+diff --git a/sis-05/project/src/overlap.test.ts b/sis-05/project/src/overlap.test.ts
+new file mode 100644
+index 0000000..6189ff6
+--- /dev/null
++++ b/sis-05/project/src/overlap.test.ts
+@@ -0,0 +1,45 @@
++
++import { describe, expect, test } from 'vitest';
++import { intervalsOverlap } from './overlap';
++
++describe('R2 shared overlap logic', () => {
++  test.each([
++    {
++      name: 'overlapping bookings',
++      start: 600, end: 660,
++      otherStart: 630, otherEnd: 690,
++      expected: true,
++    },
++    {
++      name: 'touching at the end',
++      start: 600, end: 660,
++      otherStart: 660, otherEnd: 720,
++      expected: false,
++    },
++    {
++      name: 'touching at the start',
++      start: 660, end: 720,
++      otherStart: 600, otherEnd: 660,
++      expected: false,
++    },
++    {
++      name: 'one interval inside another',
++      start: 600, end: 720,
++      otherStart: 630, otherEnd: 660,
++      expected: true,
++    },
++    {
++      name: 'completely separate bookings',
++      start: 600, end: 660,
++      otherStart: 720, otherEnd: 780,
++      expected: false,
++    },
++  ])(
++    '$name',
++    ({ start, end, otherStart, otherEnd, expected }) => {
++      expect(
++        intervalsOverlap(start, end, otherStart, otherEnd),
++      ).toBe(expected);
++    },
++  );
++});
+diff --git a/sis-05/project/src/overlap.ts b/sis-05/project/src/overlap.ts
+new file mode 100644
+index 0000000..7550851
+--- /dev/null
++++ b/sis-05/project/src/overlap.ts
+@@ -0,0 +1,9 @@
++
++export function intervalsOverlap(
++  start: number,
++  end: number,
++  otherStart: number,
++  otherEnd: number,
++): boolean {
++  return start < otherEnd && otherStart < end;
++}
 ```
 
 ### 8.3 The final checks
@@ -501,23 +622,57 @@ The diff (`git diff`):
 The real output of the final test run (and any other check you ran):
 
 ```text
-(paste here)
+
+Command: npx vitest run
+
+RUN v2.1.9
+
+✓ src/booking.test.ts (20)
+✓ src/contract.test.ts (13)
+✓ src/explain.test.ts (17)
+✓ src/overlap.test.ts (5)
+
+Test Files  4 passed (4)
+Tests       55 passed (55)
+Duration    4.76s
+
+Command: npm run lint
+Result: Completed successfully.
+Warning: TypeScript 5.6.3 is not officially supported
+by the installed @typescript-eslint/typescript-estree version.
+
+Command: npm run typecheck
+Result: Completed successfully, no errors.
+
+Command: npm run build
+Result: Completed successfully.
+Vite 5.4.8, 34 modules transformed, built in 1.98s.
+Warning: Browserslist caniuse-lite data is outdated.
 ```
 
 Tests and checks I did not run, and why:
 
 <!-- Write below this line. "None" only if it is true. -->
 
+I did not run automated browser end-to-end tests because no browser E2E test configuration was demonstrated in this project. I also did not run a dedicated penetration test or secret scanner. The final verification covers the automated test suite, lint, TypeScript checking and production build.
+
 ### 8.4 Updated scores and what remains
 
 | ID | L before | I before | Score before | L after | I after | Score after | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
-| | | | | | | | |
+| R1 | 2 | 3 | 6 | 1 | 3 | 3 | Three R1 regression tests failed before the fix and passed after numeric time validation was corrected. The complete suite passed 55/55 tests. |
+| R2 | 2 | 2 | 4 | 1 | 2 | 2 | Overlap checks now use the shared `intervalsOverlap()` helper. Five new tests passed, including adjacent interval cases. All 55 tests passed. |
+
 
 **Remaining limitations and trade-offs:**
 
 <!-- Write below this line -->
+
+Both selected risks were mitigated, but they were not eliminated completely. R1 still depends on future code changes preserving the input validation. R2 uses one shared overlap function, reducing duplication, but future changes still require regression testing.
+
+The project also retains the previously reported dependency vulnerabilities, the TypeScript tooling compatibility warning and outdated Browserslist data. These were not changed because dependency upgrades were outside the scope of the two targeted mitigations.
+
+The application remains a local demonstration rather than a production booking service. The agent-readiness assessment remains Level 1.
 
 ---
 
