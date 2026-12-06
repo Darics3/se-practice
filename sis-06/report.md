@@ -89,21 +89,43 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validation.js` — `validateInputs()` | Validates requested seats (1-4), available seats (0-100), and requestsOpen. Returns clear INVALID messages for incorrect inputs. |
+| Core logic | `code/logic.js` — `checkSeatRequest()` | Checks whether requests are open and whether enough seats are available. Returns ACCEPTED, REJECTED or INVALID without changing capacity. |
+| User-facing output | `code/output.js` — `showResult()` | Displays the status and message using textContent. Applies different colors to accepted, rejected and invalid results. |
+
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+From the se-practice repository:
+
+cd sis-06/code
+python -m http.server 8000
+
+Open in Google Chrome:
+http://localhost:8000
+
+Stop the server:
+Ctrl+C
+
+No npm installation or third-party dependencies are required.
 ```
 
 ### 3.3 Demonstration
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+**Screenshot:** `evidence/code-demo.png`
+
+The screenshot shows the Event Seat Request Checker running locally at http://localhost:8000 in Google Chrome.
+
+Test T1 was executed with requestedSeats=2, availableSeats=5 and requestsOpen=true.
+
+Observed result: ACCEPTED — Seat request accepted.
+
+The application was also tested against T2-T10. All ten code-based test cases passed, including boundary values, invalid input, repeated requests and rejected requests.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -112,9 +134,10 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | prompt | I provided the SIS #06 README to ChatGPT and asked it to follow the assignment requirements. ChatGPT helped prepare the JavaScript implementation with separate validation, logic and output modules. | I wanted to follow the required task order and keep the implementation simple and understandable. |
+| 2 | edit | I corrected the AI-assisted test table in report.md section 5. The initial table had incorrect column placement for T1-T3. I replaced it with a correctly structured table containing the expected results, actual observations and verdicts. | Test evidence must be recorded in the correct columns to make the comparison with the low-code version accurate. |
+| 3 | decision | I kept the application as a seat request checker rather than a real reservation system. Repeated requests do not change the available seat count. I also kept the implementation dependency-free. | This preserves the agreed feature contract, makes repeated requests predictable and allows a direct comparison with Google Sheets. |
+
 
 ---
 
@@ -162,16 +185,17 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | requestedSeats=2, availableSeats=5, requestsOpen=true | ACCEPTED — Seat request accepted. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T2 | boundary | requestedSeats=1, availableSeats=1, requestsOpen=true | ACCEPTED — Seat request accepted. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T3 | boundary | requestedSeats=4, availableSeats=4, requestsOpen=true | ACCEPTED — Seat request accepted. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T4 | invalid | requestedSeats=0, availableSeats=5, requestsOpen=true | INVALID — Choose 1 to 4 seats. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T5 | invalid | requestedSeats=5, availableSeats=10, requestsOpen=true | INVALID — Choose 1 to 4 seats. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T6 | invalid | requestedSeats=2, availableSeats=-1, requestsOpen=true | INVALID — Enter a valid available seat count (0-100). | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T7 | repeated | Check requestedSeats=2, availableSeats=5, requestsOpen=true twice | Both checks: ACCEPTED — Seat request accepted. Available seats remain 5. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T8 | error | requestedSeats=4, availableSeats=2, requestsOpen=true | REJECTED — Not enough seats. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T9 | error | requestedSeats=2, availableSeats=10, requestsOpen=false | REJECTED — Requests are closed. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
-| T10 | invalid | requestedSeats=2, availableSeats=5, requestsOpen=empty | INVALID — Select whether requests are open. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T1 | normal | requestedSeats=2, availableSeats=5, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T2 | boundary | requestedSeats=1, availableSeats=1, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T3 | boundary | requestedSeats=4, availableSeats=4, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T4 | invalid | requestedSeats=0, availableSeats=5, requestsOpen=true | INVALID — Choose 1 to 4 seats. | INVALID — Choose 1 to 4 seats. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T5 | invalid | requestedSeats=5, availableSeats=10, requestsOpen=true | INVALID — Choose 1 to 4 seats. | INVALID — Choose 1 to 4 seats. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T6 | invalid | requestedSeats=2, availableSeats=-1, requestsOpen=true | INVALID — Enter a valid available seat count (0-100). | INVALID — Enter a valid available seat count (0-100). | PASS | Not run: low-code version not built yet | NOT RUN |
+| T7 | repeated | Check requestedSeats=2, availableSeats=5, requestsOpen=true twice | Both checks: ACCEPTED — Seat request accepted. Available seats remain 5. | Both checks: ACCEPTED — Seat request accepted. Available seats remained 5. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T8 | error | requestedSeats=4, availableSeats=2, requestsOpen=true | REJECTED — Not enough seats. | REJECTED — Not enough seats. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T9 | error | requestedSeats=2, availableSeats=10, requestsOpen=false | REJECTED — Requests are closed. | REJECTED — Requests are closed. | PASS | Not run: low-code version not built yet | NOT RUN |
+| T10 | invalid | requestedSeats=2, availableSeats=5, requestsOpen=empty | INVALID — Select whether requests are open. | INVALID — Select whether requests are open. | PASS | Not run: low-code version not built yet | NOT RUN |
+
 
 
 ---
