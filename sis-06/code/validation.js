@@ -22,7 +22,7 @@ function parseInteger(value) {
 export function validateInputs(input) {
 
   // Reject missing or malformed input objects safely.
-  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+  if (input == null || typeof input !== "object" || Array.isArray(input)) {
     return {
       valid: false,
       status: "INVALID",
