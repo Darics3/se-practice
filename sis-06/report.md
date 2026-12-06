@@ -147,10 +147,11 @@ The application was also tested against T2-T10. All ten code-based test cases pa
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets |
+| Plan (`free` and its name) | free Google account |
+| Built-in AI used? (`no` / `yes`: what it generated) | no — Google Sheets built-in AI was not used. ChatGPT provided guidance for the formulas and setup. |
+| Export in `lowcode/` | `lowcode/event-seat-checker.xlsx` — Microsoft Excel export of the Google Sheets implementation. |
+
 
 ### 4.2 Configuration
 
@@ -158,22 +159,35 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | B2 contains requestedSeats, B3 contains availableSeats, and B4 is a dropdown with TRUE and FALSE. B2 and B3 use plain text formatting to support invalid-input testing. |
+| Rules | The sheet validates requestedSeats (integer 1-4), availableSeats (integer 0-100), and requestsOpen (TRUE or FALSE). Invalid inputs take priority. Closed requests are rejected, insufficient capacity is rejected, and valid requests are accepted. |
+| Outputs | B6 calculates the status: ACCEPTED, REJECTED or INVALID. B7 calculates the explanatory message. Both cells update automatically when inputs change. |
+| Sample data | B2=2, B3=5, B4=TRUE produces ACCEPTED and "Seat request accepted." Only fictional data is used. |
+| Expressions | B6 and B7 contain Google Sheets formulas using IF, OR, REGEXMATCH, TO_TEXT, VALUE and IFERROR. The formulas implement the same validation order and output messages as the JavaScript version. |
+
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| Google Sheets represents dropdown values TRUE and FALSE as Boolean values. My first formula compared FALSE with the text "false", which incorrectly returned ACCEPTED for a closed event. | I updated B6 to compare `UPPER(TO_TEXT(B4))` with "TRUE" and "FALSE". I reran T9 and observed REJECTED — Requests are closed. |
+| Google Sheets does not provide the same form interface as the HTML application. Users edit spreadsheet cells directly. | I created clearly labelled input cells B2-B4 and separate calculated output cells B6-B7. Both implementations follow the same feature contract. |
+| CSV export does not preserve the complete formula-based implementation. | I exported the spreadsheet as `lowcode/event-seat-checker.xlsx` to retain formulas. Compatibility after opening the export in Excel has not yet been independently tested. |
+| Users with editing access could accidentally overwrite formulas in B6 or B7. | I kept input and output cells separate. Protecting formula cells would be a useful future improvement. |
+
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
+
+The event data is fictional, but the Google Sheets calculations are real and were executed during testing.
+
+No T1-T10 result was manually fabricated or simulated. Each result was produced by the formulas in B6 and B7.
+
+The application does not create real reservations, update capacity, authenticate users or process payments. These features are intentionally outside the scope of the agreed contract.
+
+The Excel export has been saved, but its behaviour after opening in Microsoft Excel has not yet been verified.
 
 ---
 
@@ -185,17 +199,16 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | requestedSeats=2, availableSeats=5, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T2 | boundary | requestedSeats=1, availableSeats=1, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T3 | boundary | requestedSeats=4, availableSeats=4, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T4 | invalid | requestedSeats=0, availableSeats=5, requestsOpen=true | INVALID — Choose 1 to 4 seats. | INVALID — Choose 1 to 4 seats. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T5 | invalid | requestedSeats=5, availableSeats=10, requestsOpen=true | INVALID — Choose 1 to 4 seats. | INVALID — Choose 1 to 4 seats. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T6 | invalid | requestedSeats=2, availableSeats=-1, requestsOpen=true | INVALID — Enter a valid available seat count (0-100). | INVALID — Enter a valid available seat count (0-100). | PASS | Not run: low-code version not built yet | NOT RUN |
-| T7 | repeated | Check requestedSeats=2, availableSeats=5, requestsOpen=true twice | Both checks: ACCEPTED — Seat request accepted. Available seats remain 5. | Both checks: ACCEPTED — Seat request accepted. Available seats remained 5. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T8 | error | requestedSeats=4, availableSeats=2, requestsOpen=true | REJECTED — Not enough seats. | REJECTED — Not enough seats. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T9 | error | requestedSeats=2, availableSeats=10, requestsOpen=false | REJECTED — Requests are closed. | REJECTED — Requests are closed. | PASS | Not run: low-code version not built yet | NOT RUN |
-| T10 | invalid | requestedSeats=2, availableSeats=5, requestsOpen=empty | INVALID — Select whether requests are open. | INVALID — Select whether requests are open. | PASS | Not run: low-code version not built yet | NOT RUN |
-
+| T1 | normal | requestedSeats=2, availableSeats=5, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | ACCEPTED — Seat request accepted. | PASS |
+| T2 | boundary | requestedSeats=1, availableSeats=1, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | ACCEPTED — Seat request accepted. | PASS |
+| T3 | boundary | requestedSeats=4, availableSeats=4, requestsOpen=true | ACCEPTED — Seat request accepted. | ACCEPTED — Seat request accepted. | PASS | ACCEPTED — Seat request accepted. | PASS |
+| T4 | invalid | requestedSeats=0, availableSeats=5, requestsOpen=true | INVALID — Choose 1 to 4 seats. | INVALID — Choose 1 to 4 seats. | PASS | INVALID — Choose 1 to 4 seats. | PASS |
+| T5 | invalid | requestedSeats=5, availableSeats=10, requestsOpen=true | INVALID — Choose 1 to 4 seats. | INVALID — Choose 1 to 4 seats. | PASS | INVALID — Choose 1 to 4 seats. | PASS |
+| T6 | invalid | requestedSeats=2, availableSeats=-1, requestsOpen=true | INVALID — Enter a valid available seat count (0-100). | INVALID — Enter a valid available seat count (0-100). | PASS | INVALID — Enter a valid available seat count (0-100). | PASS |
+| T7 | repeated | Check requestedSeats=2, availableSeats=5, requestsOpen=true twice | Both checks: ACCEPTED — Seat request accepted. Available seats remain 5. | Both checks: ACCEPTED — Seat request accepted. Available seats remained 5. | PASS | Both checks: ACCEPTED — Seat request accepted. Available seats remained 5. | PASS |
+| T8 | error | requestedSeats=4, availableSeats=2, requestsOpen=true | REJECTED — Not enough seats. | REJECTED — Not enough seats. | PASS | REJECTED — Not enough seats. | PASS |
+| T9 | error | requestedSeats=2, availableSeats=10, requestsOpen=false | REJECTED — Requests are closed. | REJECTED — Requests are closed. | PASS | REJECTED — Requests are closed. | PASS |
+| T10 | invalid | requestedSeats=2, availableSeats=5, requestsOpen=empty | INVALID — Select whether requests are open. | INVALID — Select whether requests are open. | PASS | INVALID — Select whether requests are open. | PASS |
 
 
 ---
