@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A fictional event seat request checker">
+  <title>Event Seat Request Checker</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">EVENT MANAGEMENT</p>
+      <h1>Event Seat Request Checker</h1>
+      <p class="subtitle">
+        Check whether your seat request meets the event rules.
+      </p>
+    </header>
+
+    <form id="seat-form" novalidate>
+      <div class="field">
+        <label for="requested-seats">
+          Requested seats
+        </label>
+        <input
+          type="text"
+          id="requested-seats"
+          inputmode="numeric"
+          placeholder="Enter 1 to 4"
+          autocomplete="off"
+        >
+        <small>Maximum 4 seats per request.</small>
+      </div>
+
+      <div class="field">
+        <label for="available-seats">
+          Available seats
+        </label>
+        <input
+          type="text"
+          id="available-seats"
+          inputmode="numeric"
+          placeholder="Enter 0 to 100"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="field">
+        <label for="requests-open">
+          Are event requests open?
+        </label>
+        <select id="requests-open">
+          <option value="">Select an option</option>
+          <option value="true">Yes, requests are open</option>
+          <option value="false">No, requests are closed</option>
+        </select>
+      </div>
+
+      <button type="submit" id="check-button">
+        Check Request
+      </button>
+    </form>
+
+    <section class="result" aria-live="polite">
+      <h2>Decision</h2>
+      <p id="result-status" class="result-status">
+        NOT CHECKED
+      </p>
+      <p id="result-message">
+        Enter the details above to check a request.
+      </p>
+    </section>
+
+    <footer>
+      <p>
+        Educational demonstration only.
+        No real seats are reserved.
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
