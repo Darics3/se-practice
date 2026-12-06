@@ -20,6 +20,15 @@ function parseInteger(value) {
 }
 
 export function validateInputs(input) {
+
+  // Reject missing or malformed input objects safely.
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    return {
+      valid: false,
+      status: "INVALID",
+      message: "Choose 1 to 4 seats.",
+    };
+  }
   const requestedSeats = parseInteger(input.requestedSeats);
 
   if (requestedSeats === null || requestedSeats < 1 || requestedSeats > 4) {
