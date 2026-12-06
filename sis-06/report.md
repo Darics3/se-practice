@@ -32,35 +32,52 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 <!-- 150-250 words: who uses it, what problem it solves, what the feature does, what is in scope
      and what is out of scope. Write below this line -->
+The intended user is an organizer of a small fictional event who needs to check whether a requested number of seats fits the remaining capacity. Without a consistent rule, the organizer may accept requests that exceed capacity or reject valid requests. This project addresses that problem with a single feature: Event Seat Request Checker.
 
+The checker takes the number of requested seats, the number of seats currently available, and whether requests are open for the event. A user may request from one to four seats. The feature validates the inputs and returns a clear decision and explanatory message. Requests are accepted only when the event is open, the input values are valid, and enough seats are available.
+
+The scope includes input validation, availability checking, clear feedback for rejected or invalid requests, and repeatable results for identical inputs. The same feature will be implemented twice: as a small HTML and JavaScript application and as a Google Sheets solution using formulas. Both versions will use identical sample data and test cases.
+
+The application is only a decision checker. It does not reserve seats, reduce stored capacity, authenticate users, send notifications, process payments, or handle real attendee information. All data is fictional.
 ### 2.2 Acceptance criteria
 
 Four to six, AC1–AC6. **Kind:** `normal`, `invalid input` or `failure`. At least one `invalid input`
 and one `failure`.
 
+
 | ID | Observable criterion | Kind | How I check it |
 | --- | --- | --- | --- |
-| AC1 | | | |
-| AC2 | | | |
-| AC3 | | | |
-| AC4 | | | |
+| AC1 | When requests are open, a request for 1–4 seats is accepted if enough seats are available. | normal | Request 2 seats when 5 are available. Expect ACCEPTED. |
+| AC2 | A request exceeding available seats is rejected with "Not enough seats". | failure | Request 4 seats when only 2 are available. Expect REJECTED. |
+| AC3 | A request for 0, more than 4, or a non-integer number of seats is rejected as invalid. | invalid input | Enter 0, 5 and 1.5. Expect INVALID. |
+| AC4 | An empty, negative or non-integer available-seat value produces a validation error. | invalid input | Enter -1 or leave available seats empty. Expect INVALID. |
+| AC5 | When event requests are closed, a valid request is rejected even if enough seats are available. | failure | Request 2 seats, 10 available, requests closed. Expect REJECTED. |
+| AC6 | Checking the same request twice produces the same result and does not reduce available capacity. | normal | Check 2 seats twice with 5 available. Expect identical results and unchanged capacity. |
+
 
 ### 2.3 Feature contract
 
+
 | Part | Specification |
 | --- | --- |
-| Inputs (types, allowed ranges) | |
-| Outputs | |
-| Rules | |
-| Error feedback | |
+| Inputs (types, allowed ranges) | `requestedSeats`: integer from 1 to 4. `availableSeats`: integer from 0 to 100. `requestsOpen`: boolean (`true` or `false`). Empty values, text instead of numbers, decimals and numbers outside the allowed ranges are invalid. |
+| Outputs | Two fields: `status` (`ACCEPTED`, `REJECTED`, or `INVALID`) and `message` explaining the decision. The checker does not change available seats. |
+| Rules | 1. Validate requestedSeats. 2. Validate availableSeats. 3. Validate requestsOpen. 4. If requests are closed, return REJECTED. 5. If requestedSeats exceeds availableSeats, return REJECTED. 6. Otherwise, return ACCEPTED. Validation errors take priority over booking decisions. Repeated checks with unchanged inputs return identical results. |
+| Error feedback | Invalid requestedSeats: `Choose 1 to 4 seats.` Invalid availableSeats: `Enter a valid available seat count (0-100).` Invalid requestsOpen: `Select whether requests are open.` Closed event: `Requests are closed.` Insufficient seats: `Not enough seats.` Successful request: `Seat request accepted.` |
+
 
 Example data, at least three rows:
 
+
 | # | Input | Expected result |
 | --- | --- | --- |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | requestedSeats=2, availableSeats=5, requestsOpen=true | ACCEPTED — Seat request accepted. |
+| 2 | requestedSeats=4, availableSeats=2, requestsOpen=true | REJECTED — Not enough seats. |
+| 3 | requestedSeats=0, availableSeats=5, requestsOpen=true | INVALID — Choose 1 to 4 seats. |
+| 4 | requestedSeats=2, availableSeats=10, requestsOpen=false | REJECTED — Requests are closed. |
+| 5 | requestedSeats=4, availableSeats=4, requestsOpen=true | ACCEPTED — Seat request accepted. |
+| 6 | requestedSeats=2, availableSeats=-1, requestsOpen=true | INVALID — Enter a valid available seat count (0-100). |
+
 
 ---
 
@@ -145,14 +162,17 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
-| T4 | | | | | | | |
-| T5 | | | | | | | |
-| T6 | | | | | | | |
-| T7 | | | | | | | |
-| T8 | | | | | | | |
+| T1 | normal | requestedSeats=2, availableSeats=5, requestsOpen=true | ACCEPTED — Seat request accepted. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T2 | boundary | requestedSeats=1, availableSeats=1, requestsOpen=true | ACCEPTED — Seat request accepted. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T3 | boundary | requestedSeats=4, availableSeats=4, requestsOpen=true | ACCEPTED — Seat request accepted. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T4 | invalid | requestedSeats=0, availableSeats=5, requestsOpen=true | INVALID — Choose 1 to 4 seats. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T5 | invalid | requestedSeats=5, availableSeats=10, requestsOpen=true | INVALID — Choose 1 to 4 seats. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T6 | invalid | requestedSeats=2, availableSeats=-1, requestsOpen=true | INVALID — Enter a valid available seat count (0-100). | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T7 | repeated | Check requestedSeats=2, availableSeats=5, requestsOpen=true twice | Both checks: ACCEPTED — Seat request accepted. Available seats remain 5. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T8 | error | requestedSeats=4, availableSeats=2, requestsOpen=true | REJECTED — Not enough seats. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T9 | error | requestedSeats=2, availableSeats=10, requestsOpen=false | REJECTED — Requests are closed. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+| T10 | invalid | requestedSeats=2, availableSeats=5, requestsOpen=empty | INVALID — Select whether requests are open. | Not run: not built yet | NOT RUN | Not run: not built yet | NOT RUN |
+
 
 ---
 
