@@ -124,7 +124,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-11 | 91082c1 | none | Defined requirements, acceptance criteria, Agile backlog, content and privacy rules. Opened PR #19. |
 | CP2 Design | 2026-12-11 | 9c71fa4 | none | Created desktop and mobile wireframes, use-case and component UML diagrams, sitemap and architecture documentation. |
 | CP3 Prototype | 2026-12-11 | 8eb08a6 | none | Generated six website files using GitHub Copilot and committed the first AI output unchanged. |
-| CP4 Quality | | | | |
+| CP4 | 2026-12-11 | 8f82245 | Localization fixes, privacy improvements, refactoring, regression testing, agentic review and quality documentation. |
 | CP5 Launch | | | | |
 
 ---
