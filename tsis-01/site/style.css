@@ -39,8 +39,9 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px sol
 .main-nav a:hover, .main-nav a:focus-visible { color: var(--teal); }
 .language-switch { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; }
 .language-button { min-width: 38px; min-height: 32px; padding: 0 6px; border: 0; border-radius: 2px; background: transparent; color: var(--quiet); cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: .05em; }
-.language-button:hover { color: var(--ink); }
+.language-button:hover:not(:disabled) { color: var(--ink); }
 .language-button[aria-pressed="true"] { background: rgba(83, 223, 197, .12); color: var(--teal); }
+.language-button:disabled, .validate-button:disabled { cursor: not-allowed; opacity: .55; }
 
 .hero { position: relative; display: grid; min-height: 650px; grid-template-columns: 1.08fr .92fr; align-items: center; padding-top: 48px; padding-bottom: 94px; }
 .hero-copy { position: relative; z-index: 1; max-width: 590px; padding-top: 12px; }
@@ -71,9 +72,6 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px sol
 .orbit-two { transform: scaleX(.58) rotate(-45deg); }
 .hero-monogram { position: relative; z-index: 1; color: rgba(224, 245, 240, .9); font-family: var(--serif); font-size: clamp(100px, 16vw, 190px); letter-spacing: -.1em; line-height: 1; }
 .hero-monogram span { color: var(--teal); }
-.hero-coordinate { position: absolute; z-index: 1; color: var(--muted); font-size: 9px; letter-spacing: .14em; }
-.coordinate-top { top: 11%; right: 12%; }
-.coordinate-bottom { bottom: 12%; left: 10%; }
 .visual-caption { position: absolute; z-index: 1; right: 8%; bottom: 8%; display: flex; align-items: center; gap: 9px; color: var(--teal); font-size: 8px; font-weight: 700; letter-spacing: .13em; }
 .caption-line { width: 21px; height: 1px; background: var(--teal); }
 .scroll-cue { position: absolute; bottom: 27px; left: 0; display: flex; align-items: center; gap: 12px; color: var(--quiet); font-size: 9px; font-weight: 700; letter-spacing: .15em; text-decoration: none; }
@@ -167,10 +165,11 @@ h2 { margin: 0; font-family: var(--serif); font-size: clamp(34px, 4vw, 52px); fo
 .message-demo label { display: block; margin-bottom: 7px; color: #d7e3e3; font-size: 11px; font-weight: 600; }
 .message-demo textarea { display: block; width: 100%; min-height: 96px; resize: vertical; padding: 12px; border: 1px solid rgba(165, 202, 205, .2); border-radius: 2px; background: rgba(4, 15, 24, .65); color: var(--ink); font-size: 12px; line-height: 1.6; }
 .message-demo textarea::placeholder { color: var(--quiet); }
+.message-demo textarea:disabled { cursor: not-allowed; }
 .demo-meta { display: flex; min-height: 46px; justify-content: space-between; align-items: center; gap: 12px; }
 .character-count { color: var(--quiet); font-size: 10px; font-variant-numeric: tabular-nums; }
 .validate-button { display: inline-flex; min-height: 36px; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid rgba(83, 223, 197, .42); background: transparent; color: var(--teal); cursor: pointer; font-size: 10px; font-weight: 700; }
-.validate-button:hover { background: rgba(83, 223, 197, .1); }
+.validate-button:hover:not(:disabled) { background: rgba(83, 223, 197, .1); }
 .demo-feedback { min-height: 0; margin: 0; color: var(--teal); font-size: 11px; }
 .demo-feedback:not(:empty) { margin: 5px 0 9px; }
 .demo-feedback.is-error { color: #ffb79f; }

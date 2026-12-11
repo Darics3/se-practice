@@ -1,35 +1,35 @@
 ﻿@startsalt
 {
-  { Darkhan | KK RU EN }
-  { Home | About }
-  { Projects | Contact }
+  { Darkhan / Portfolio (#home) | KK RU EN }
+  { About (#about) | Skills (#skills) }
+  { Projects (#projects) | Journey (#journey) }
+  { Contact (#contact) | Privacy (#privacy) }
   .
   <b>LEARNING & ENGINEERING
   Personal introduction
   [Explore projects]
   [GitHub]
   .
-  <b>Education
-  Academic background
+  <b>About and education (#about)
+  Personal introduction and academic background
   .
-  <b>Skills
+  <b>Skills (#skills)
   Technical experience
   .
-  <b>Projects
-  Project 1
-  Project 2
-  Project 3
+  <b>Projects (#projects)
+  Event Seat Request Checker
+  Room Catalog & Booking Validation
   .
-  <b>Interests and goals
+  <b>Learning journey (#journey)
   Learning journey
   .
-  <b>Contact
+  <b>Contact (#contact)
   GitHub profile
   Message: "____________"
   [Validate message]
   Validation feedback
   .
-  Privacy statement
+  <b>Privacy statement (#privacy)
   Footer
 }
 @endsalt

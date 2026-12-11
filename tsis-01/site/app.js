@@ -8,10 +8,27 @@
   var feedback = document.getElementById("demo-feedback");
   var count = document.getElementById("message-count");
   var description = document.querySelector('meta[name="description"]');
+  var runtimeFallback = document.getElementById("runtime-fallback");
   var currentLanguage = "en";
   var feedbackKey = "";
 
-  if (!dictionaries || !messageInput || !validateButton || !feedback || !count || !description) {
+  if (!dictionaries) {
+    languageButtons.forEach(function (button) {
+      button.disabled = true;
+    });
+    if (messageInput) {
+      messageInput.disabled = true;
+    }
+    if (validateButton) {
+      validateButton.disabled = true;
+    }
+    if (runtimeFallback) {
+      runtimeFallback.hidden = false;
+    }
+    return;
+  }
+
+  if (!messageInput || !validateButton || !feedback || !count || !description) {
     return;
   }
 
@@ -21,6 +38,15 @@
 
   function updateCount(dictionary) {
     count.textContent = dictionary.countTemplate.replace("{count}", String(characterCount(messageInput.value)));
+  }
+
+  function updateLocalizedElements(keyAttribute, dictionary, updateElement) {
+    document.querySelectorAll("[" + keyAttribute + "]").forEach(function (element) {
+      var key = element.getAttribute(keyAttribute);
+      if (Object.prototype.hasOwnProperty.call(dictionary, key)) {
+        updateElement(element, dictionary[key]);
+      }
+    });
   }
 
   function setLanguage(language) {
@@ -34,25 +60,16 @@
     document.title = dictionary.pageTitle;
     description.content = dictionary.pageDescription;
 
-    document.querySelectorAll("[data-i18n]").forEach(function (element) {
-      var key = element.getAttribute("data-i18n");
-      if (Object.prototype.hasOwnProperty.call(dictionary, key)) {
-        element.textContent = dictionary[key];
-      }
+    updateLocalizedElements("data-i18n", dictionary, function (element, value) {
+      element.textContent = value;
     });
 
-    document.querySelectorAll("[data-i18n-aria]").forEach(function (element) {
-      var key = element.getAttribute("data-i18n-aria");
-      if (Object.prototype.hasOwnProperty.call(dictionary, key)) {
-        element.setAttribute("aria-label", dictionary[key]);
-      }
+    updateLocalizedElements("data-i18n-aria", dictionary, function (element, value) {
+      element.setAttribute("aria-label", value);
     });
 
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (element) {
-      var key = element.getAttribute("data-i18n-placeholder");
-      if (Object.prototype.hasOwnProperty.call(dictionary, key)) {
-        element.setAttribute("placeholder", dictionary[key]);
-      }
+    updateLocalizedElements("data-i18n-placeholder", dictionary, function (element, value) {
+      element.setAttribute("placeholder", value);
     });
 
     languageButtons.forEach(function (button) {

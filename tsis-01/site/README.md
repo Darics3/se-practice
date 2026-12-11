@@ -9,7 +9,7 @@ A single-page, static personal learning portfolio for TSIS #01. It presents educ
 - `translations.js` contains the complete interface copy for `kk`, `ru`, and `en`.
 - `app.js` switches language without changing the current URL fragment and runs the local-only message validation demonstration.
 
-There are no frameworks, packages, remote fonts, images, tracking scripts, cookies, backend services, or data storage. The message field rejects blank or whitespace-only text and text longer than 500 Unicode characters. It is not a contact form: input is neither transmitted nor saved. The only contact method is the public [GitHub profile](https://github.com/Darics3).
+There are no frameworks, packages, remote fonts, images, tracking scripts, cookies, backend services, or data storage. The message field rejects blank or whitespace-only text and text longer than 500 Unicode code points, counted with JavaScript's `Array.from(value).length` (not user-perceived grapheme clusters). It is not a contact form: input is neither transmitted nor saved. The only contact method is the public [GitHub profile](https://github.com/Darics3).
 
 ## Run locally
 

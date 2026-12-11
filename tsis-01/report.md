@@ -13,12 +13,12 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | |
-| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | |
-| Hosting (InfinityFree, the subdomain) | |
+| Vibe-coding platform and plan (`free` and its name) | GitHub Copilot Chat in VS Code (Copilot SDK) and ChatGPT are recorded in the AI evidence. Free-tier/subscription status was not verified. |
+| Assistant (tool) | GitHub Copilot Chat and ChatGPT, as recorded in `ai-evidence.md`. |
+| Exact model (with its version, or `not displayed`) | Exchange 1 records ChatGPT — GPT-6.2. Exchanges 2–6 record Copilot Fusion; its underlying model version is not displayed. |
+| Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | Static HTML5, CSS3 and vanilla JavaScript; translations in `translations.js`; no framework or runtime package dependencies. |
+| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh (`kk`), Russian (`ru`) and English (`en`). |
+| Hosting (InfinityFree, the subdomain) | Planned provider: InfinityFree static hosting. No public subdomain/URL is recorded or verified; no deployment has occurred. |
 
 ---
 
@@ -122,8 +122,8 @@ is optional: a question you asked me, and the answer, if any.
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-11 | 91082c1 | none | Defined requirements, acceptance criteria, Agile backlog, content and privacy rules. Opened PR #19. |
-| CP2 Design | | | | |
-| CP3 Prototype | | | | |
+| CP2 Design | 2026-12-11 | 9c71fa4 | none | Created desktop and mobile wireframes, use-case and component UML diagrams, sitemap and architecture documentation. |
+| CP3 Prototype | 2026-12-11 | 8eb08a6 | none | Generated six website files using GitHub Copilot and committed the first AI output unchanged. |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 
@@ -195,10 +195,12 @@ Home (index.html)
 ├── About and Education (#about)
 ├── Technical Skills (#skills)
 ├── Selected Projects (#projects)
-├── Interests and Future Goals (#goals)
+├── Learning Journey (#journey)
 ├── Contact and Message Validation (#contact)
 └── Privacy Statement (#privacy)
 
+Global navigation: About / Skills / Projects / Journey / Contact / Privacy
+Home link: brand mark
 Global language switch: KK / RU / EN
 ```
 
@@ -250,12 +252,78 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** 8eb08a6
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build my personal multilingual portfolio website for TSIS #01 inside the existing tsis-01/site/ directory.
+
+Read tsis-01/report.md, tsis-01/README.md and the four PlantUML design files in tsis-01/design/ before implementation.
+
+Project name: Darkhan — Learning & Engineering Portfolio.
+
+TECHNOLOGY:
+- Semantic HTML5, CSS3 and vanilla JavaScript.
+- No frameworks, npm packages, external fonts, paid services or backend.
+- Compatible with InfinityFree static HTTPS hosting.
+- Separate HTML, CSS, JavaScript and translation dictionaries.
+
+DESIGN:
+Create a distinctive premium dark navy portfolio with teal accents, modern typography, subtle gradients, elegant cards and responsive layouts.
+Use an engineering-inspired visual identity, CSS decorations, a clear hero section and a personal learning journey.
+Do not copy an existing portfolio template.
+Make it look professional on both desktop and mobile.
+
+CONTENT:
+- Introduction and About section.
+- Education at KBTU.
+- Technical skills and learning experience.
+- Academic projects, including the Event Seat Request Checker implemented in JavaScript and Google Sheets, room catalog and booking validation coursework.
+- Interests and future learning goals.
+- Contact through https://github.com/Darics3.
+- Privacy statement.
+
+Do not invent qualifications, achievements, employment history or unverified biographical details.
+Do not publish student IDs, grades, phone numbers, addresses, documents, credentials or other private information.
+
+LANGUAGES:
+- Complete Kazakh (kk), Russian (ru) and English (en).
+- Translate every visible heading, navigation label, button, project description, validation message, accessibility label, page title and metadata.
+- Implement a language switch that preserves the current section.
+- Set the HTML lang attribute dynamically.
+- Use UTF-8.
+- Store translated text in a separate translations.js file.
+
+FUNCTIONALITY:
+- Navigation to all main sections.
+- Responsive layout at 375px, 768px and 1440px.
+- Accessible language controls, keyboard navigation and visible focus indicators.
+- A local message validation demonstration.
+- Reject empty or whitespace-only messages and messages over 500 characters.
+- Display localized validation feedback.
+- Explicitly explain that the form does not send or store messages.
+- Prevent accidental form transmission.
+- Use textContent for dynamic content rather than unsafe HTML injection.
+- Provide graceful failure if JavaScript is unavailable.
+- No tracking or personal data collection.
+
+CREATE THESE FILES:
+tsis-01/site/index.html
+tsis-01/site/style.css
+tsis-01/site/translations.js
+tsis-01/site/app.js
+tsis-01/site/README.md
+tsis-01/site/AGENTS.md
+
+README.md must explain the architecture and local run commands.
+AGENTS.md must contain scope, commands, conventions and acceptance criteria.
+
+IMPORTANT:
+Do not modify report.md, ai-evidence.md, submission.yml, tests/ or design/.
+Do not commit, push or deploy anything.
+Do not claim tests passed unless actually executed.
+Create the first usable implementation and summarize exactly what you created.
 ```
 
 ### 5.2 Clean-up of the generated code
@@ -265,11 +333,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | QA source review found no unused runtime code or unmatched CSS selector candidates. It noted the empty `site/.gitkeep` as redundant; no cleanup removal was made. |
+| Placeholder text | No Lorem ipsum/TODO/TBD-style filler was observed. The sample-message placeholder and “work in progress” copy are intentional; neither was removed. |
+| Fabricated claims | QA found no obvious fabricated employment, award or professional-experience claims. KBTU and coursework claims are owner-provided and were not independently verified; none were removed. |
+| Exposed secrets | The QA source scan found no embedded credential patterns or listed private details. It was not a specialist secret scan; no secret removal was made. |
+| Unnecessary packages | No dependency manifest or runtime package dependency was found. No packages were removed. |
 
 ---
 
@@ -282,23 +350,28 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| About | navigation | Мен туралы | Обо мне | About |
+| Skills | navigation | Дағдылар | Навыки | Skills |
+| Projects | navigation | Жобалар | Проекты | Projects |
+| Journey | navigation | Бағытым | Путь | Journey |
+| Contact | navigation | Байланыс | Контакты | Contact |
+| Privacy | navigation | Құпиялылық | Приватность | Privacy |
+| Check message | button | Мәтінді тексеру | Проверить сообщение | Check message |
+| Empty-input feedback | validation | Тексермес бұрын мәтін енгізіңіз. | Введите сообщение перед проверкой. | Please enter a message before checking. |
+| Valid-input feedback | validation | Мәтін жарамды. Бұл — жергілікті демо; ештеңе жіберілген не сақталған жоқ. | Всё в порядке. Это локальная демонстрация; сообщение не отправлено и не сохранено. | Looks good. This is a local demonstration; nothing was sent or saved. |
+| Over-limit feedback | validation | Мәтін 500 таңбалық шектен асып кетті. | Сообщение превышает ограничение в 500 символов. | This message is over the 500-character limit. |
+| Page title | metadata | Дархан — Оқу және инженерия портфолиосы | Дархан — Портфолио обучения и инженерии | Darkhan — Learning & Engineering Portfolio |
+| Page description | metadata | Дарханның оқу және инженерия портфолиосы: ҚБТУ-дағы білімі, техникалық дағдылары, оқу жобалары және келесі оқу мақсаттары. | Портфолио обучения и инженерии Дархана: учёба в КБТУ, технические навыки, учебные проекты и будущие цели обучения. | Darkhan's learning and engineering portfolio: education at KBTU, technical skills, academic projects and future learning goals. |
+| About introduction | content | Мен — Дархан, ҚБТУ студентімін. Оқу тапсырмалары, тәжірибелер мен шағын жобалар арқылы технология негіздерін меңгеріп жүрмін. | Я Дархан, студент КБТУ. Формирую техническую базу через учебные задания, эксперименты и небольшие проекты. | I’m Darkhan, a student at KBTU building a foundation in technology through coursework, experiments and small projects. |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | Compared the HTML `data-i18n`, `data-i18n-aria` and `data-i18n-placeholder` keys with `translations.js` using a one-off Node consistency check; all 101 markup binding keys exist in each language. Browser tests checked localized content and metadata. No independent native-speaker linguistic review was performed. |
+| How the switch keeps the visitor on the same page | `setLanguage()` updates content in place without navigating or changing the URL fragment. Browser tests switched KK/RU/EN at `#contact`; the fragment remained `#contact`. |
+| `lang` attribute per language | `setLanguage()` sets `document.documentElement.lang` to `kk`, `ru` or `en`; browser observations confirmed each value after switching. |
+| UTF-8 and Kazakh letters checked on the deployed site | `index.html` declares UTF-8 and Kazakh characters were displayed in the local Chromium browser. Deployed-site encoding remains unverified because no public HTTPS deployment exists. |
 
 ---
 
@@ -310,12 +383,12 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | US-01; profile and education visible | T-01, T-02, T-23 | PASS |
+| AC-02 | US-02; projects and relevant skills visible | T-01, T-02 | PASS |
+| AC-03 | US-03; localized content, navigation and metadata without losing section | T-03 (initial FAIL), T-21 (retest PASS), T-24 | PASS |
+| AC-04 | US-04; responsive layout without horizontal overflow | T-04, T-05, T-06, T-26 | PASS |
+| AC-05 | US-05; correct public GitHub destination without private contact details | T-07, T-27 | PASS |
+| AC-06 | US-06; local validation feedback and no transmission | T-08, T-09, T-15, T-25 | PASS |
 
 ### 7.2 Executed tests
 
@@ -325,18 +398,35 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | Navigation | Clicked About, Skills, Projects, Journey, Contact and Privacy. | Each link reaches its section. Related: AC-01, AC-02; NFR-02. | All six hashes matched their links and each target existed once. | PASS | Local Chromium, `localhost:8000` |
+| T-02 | Navigation | Clicked 11 other visible internal links and inspected fragment targets. | Internal links resolve to corresponding targets. Related: NFR-02. | All 11 clicks matched their hashes; structural check found 12 fragment links and no missing targets. | PASS | Local Chromium; Python structural check |
+| T-03 | Language switching | At `#contact`, selected KK, RU, then EN after triggering empty-input feedback. | All content, metadata and validation copy localize; section is preserved. Related: AC-03. | `lang`, title, description, navigation, placeholder and empty feedback changed; hash stayed `#contact`. `SHEETS` remained English in every locale. | FAIL | Local Chromium |
+| T-04 | Responsive layout | Set viewport to 375×844 and compared document/layout widths. | No horizontal overflow. Related: AC-04; NFR-01. | Document/layout widths were 360/360px (375px viewport including scrollbar); overflow false. | PASS | Local Chromium |
+| T-05 | Responsive layout | Set viewport to 768×1024 and compared document/layout widths. | No horizontal overflow. Related: AC-04; NFR-01. | Document/layout widths were 753/753px (768px viewport including scrollbar); overflow false. | PASS | Local Chromium |
+| T-06 | Responsive layout | Set viewport to 1440×900 and compared document/layout widths. | No horizontal overflow. Related: NFR-01. | Document/layout widths were 1425/1425px (1440px viewport including scrollbar); overflow false. | PASS | Local Chromium |
+| T-07 | Links | Inspected both GitHub contact links and target/rel attributes. | Correct public destination and safe new-tab attributes. Related: AC-05. | Both hrefs were `https://github.com/Darics3`, with `target="_blank"` and `rel="noopener noreferrer"`. | PASS | Local Chromium |
+| T-08 | Forms | Submitted empty input and ` \t\n`. | Both receive localized empty-input feedback and invalid state. Related: AC-06. | Both showed the empty-input message; `aria-invalid="true"`. | PASS | Local Chromium |
+| T-09 | Forms | Submitted valid input, exactly 500 characters, then 501 characters. | Valid and 500-character inputs pass; over-limit input fails. Related: AC-06. | 23 and 500 characters were accepted; 501 was rejected. Counter and `aria-invalid` matched each case. | PASS | Local Chromium |
+| T-10 | Error handling | Entered literal `<img src=x onerror=alert(1)>` and checked it. | Treat input as text; do not create markup. Related: FR-07; NFR-05. | It was accepted as sample text; no image appeared in feedback (`renderedImgCount=0`). | PASS | Local Chromium |
+| T-11 | Accessibility | Tabbed through controls; used Enter on About and a language button. | Controls are keyboard reachable, focus is visible, and activation works. Related: NFR-03. | Teal solid focus was visible; Enter navigated to `#about` and activated Russian. | PASS | Local Chromium |
+| T-12 | Accessibility | Inspected accessible names, labels and heading levels in the browser. | Interactive elements are named; heading hierarchy is coherent. Related: NFR-03. | 19 interactive controls; no unlabeled controls; one h1; heading levels 1–3 without skips. | PASS | Local Chromium |
+| T-13 | Browser compatibility | Loaded the site and watched for page/console errors. | Available browser loads without runtime errors. | Chrome 150 / Electron 43 on Windows loaded it without console or page errors. Other browsers were unavailable. | PASS | Integrated Chromium |
+| T-14 | Error handling | Blocked both site JavaScript files, then reloaded. | Static portfolio and GitHub contact remain usable if scripts fail. | Static content and GitHub link remained available. `<noscript>` did not appear because browser JavaScript remained enabled; this was not a true JavaScript-disabled test. | PASS | Local Chromium; scripts intercepted |
+| T-15 | Security | Monitored requests during valid-message validation; inspected form structure. | Validation causes no transmission or form submission. Related: AC-06; FR-07; NFR-04. | Zero requests during validation; zero forms; textarea outside a form; button type was `button`. | PASS | Local Chromium |
+| T-16 | Security / privacy | Reviewed visible location details and privacy-related content. | No unapproved private location detail is exposed. Related: NFR-04. | Hero showed `43°14' N / 76°56' E`; meaning and publication suitability were unverified. | FAIL | Local Chromium |
+| T-17 | Security | Scanned runtime source for unsafe DOM sinks, transmission/storage APIs, credentials and private-data patterns. | No unsafe injection, collection, storage or embedded credentials. Related: NFR-04; NFR-05. | No matching patterns in runtime source. This was not a specialist secret scan. | PASS | Windows workspace; source review |
+| T-18 | Automated check | Parsed `index.html`; checked nesting, duplicate IDs and fragment targets. | No parser errors, duplicate IDs or missing fragment targets. Related: NFR-02; NFR-07. | Parser errors `[]`, duplicate IDs `[]`, missing targets `[]`. This is not full HTML5 conformance validation. | PASS | Python stdlib `HTMLParser` |
+| T-19 | Error handling | Attempted a separate browser context with JavaScript disabled. | Exercise actual no-JavaScript behavior. | NOT RUN: browser rejected a new context because of session-storage affinity. T-14 tested script-load failure, not JavaScript disabled. | NOT RUN | Integrated browser limitation |
+| T-20 | Deployed-site | Checked for a public HTTPS URL and attempted deployed testing. | Test only after a public HTTPS deployment exists. | No public HTTPS URL exists; no deployed-site testing was performed. | NOT RUN | Not applicable; deployment pending |
+| T-21 | Language switching | Retested T-03 at `#contact`; selected KK, RU, then EN. | Skill tag, content and metadata localize and preserve the section. Related: AC-03. | Tag displayed `КЕСТЕЛЕР`, `ТАБЛИЦЫ`, `SHEETS`; document language and metadata updated; URL remained `#contact`. | PASS | Local Chromium, `localhost:8000` |
+| T-22 | Security / privacy | Retested T-16 in all three locales after removing coordinates. | No unapproved coordinate detail is displayed. Related: NFR-04. | No coordinate text or coordinate elements in any locale; hero monogram remained. | PASS | Local Chromium, `localhost:8000` |
+| T-23 | Navigation | After the sitemap/wireframe update, clicked all six main navigation links. | Each documented navigation link reaches its corresponding section. Related: AC-01; AC-02; NFR-02. | `#about`, `#skills`, `#projects`, `#journey`, `#contact`, `#privacy` each matched an existing target. | PASS | Local browser, `localhost:8765` |
+| T-24 | Language switching | At `#contact`, selected KK, RU and EN; checked tag, metadata, `lang` and fragment. | Localized labels and metadata change without leaving the section. Related: AC-03. | All three languages showed the expected SHEETS label, localized title/description and matching `lang`; hash stayed `#contact`. | PASS | Local browser, `localhost:8765` |
+| T-25 | Forms | Rechecked empty, whitespace, valid, 500-character and 501-character values. | Empty/whitespace and over-limit values fail; valid and limit values pass. Related: AC-06. | Empty and whitespace were rejected; valid and 500 accepted; 501 rejected. | PASS | Local browser, `localhost:8765` |
+| T-26 | Responsive layout | Rechecked horizontal overflow at 375, 768 and 1440px. | No horizontal overflow. Related: AC-04; NFR-01. | `documentElement.scrollWidth` did not exceed `clientWidth` at any requested width. | PASS | Local browser, `localhost:8765` |
+| T-27 | Links | Checked the contact link destination after the documentation and fallback changes. | GitHub destination remains the public profile. Related: AC-05. | Contact link remained `https://github.com/Darics3`. | PASS | Local browser, `localhost:8765` |
+| T-28 | Error handling | Intercepted and aborted the `translations.js` request while allowing `app.js` to load. | Explain the failure, disable unavailable controls, and preserve static content and GitHub access. | Fallback status appeared; all language buttons, message input and validation button were disabled and visibly non-interactive; hero, privacy section and GitHub link remained. No JavaScript page error occurred; the blocked request produced the expected resource-load console error. | PASS | Local browser, `localhost:8765`; request intercepted |
+| T-29 | Error handling | Loaded the site normally after fallback testing. | Fallback remains hidden and working controls stay enabled. | Fallback was hidden; language buttons, message input and validation button were enabled. | PASS | Local browser, `localhost:8765` |
 
 ### 7.3 Automated checks
 
@@ -344,10 +434,52 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Node.js `node --check site\app.js` and `node --check site\translations.js` | JavaScript syntax for both runtime scripts. | PASS; both commands exited 0 with no syntax diagnostics. |
+| One-off Node.js VM consistency check (no file or test infrastructure added) | All HTML `data-i18n`, `data-i18n-aria` and `data-i18n-placeholder` binding keys exist in each language dictionary; dictionary key sets match. | PASS; 101 unique markup binding keys, no missing keys in `kk`, `ru` or `en`, and dictionary key sets match. |
+| `git diff --check` | Whitespace errors in the working diff. | PASS; exit 0 and no whitespace errors. Git emitted line-ending conversion warnings for modified working-copy files; these are not whitespace-check failures. |
 
 ```text
-(paste here)
+node --check site\app.js
+node --check site\translations.js
+(both produced no diagnostics; both exited 0)
+
+@'
+const fs = require('fs');
+const vm = require('vm');
+const context = { window: {} };
+vm.runInNewContext(fs.readFileSync('site/translations.js', 'utf8'), context);
+const dictionaries = context.window.PORTFOLIO_TRANSLATIONS;
+const html = fs.readFileSync('site/index.html', 'utf8');
+const keys = [...html.matchAll(/\bdata-i18n(?:-aria|-placeholder)?="([^"]+)"/g)].map(match => match[1]);
+const uniqueKeys = [...new Set(keys)].sort();
+const languages = ['kk', 'ru', 'en'];
+const missing = Object.fromEntries(languages.map(language => [language, uniqueKeys.filter(key => !Object.prototype.hasOwnProperty.call(dictionaries[language], key))]));
+const keySets = languages.map(language => Object.keys(dictionaries[language]).sort().join('\n'));
+const parity = keySets.every(set => set === keySets[0]);
+console.log('HTML binding attributes:', keys.length);
+console.log('Unique markup binding keys:', uniqueKeys.length);
+for (const language of languages) console.log('Missing in ' + language + ':', JSON.stringify(missing[language]));
+console.log('Dictionary key counts:', languages.map(language => language + '=' + Object.keys(dictionaries[language]).length).join(', '));
+console.log('Dictionary key sets match:', parity);
+const passed = languages.every(language => missing[language].length === 0) && parity;
+console.log('Result:', passed ? 'PASS' : 'FAIL');
+if (!passed) process.exitCode = 1;
+'@ | node -
+HTML binding attributes: 101
+Unique markup binding keys: 101
+Missing in kk: []
+Missing in ru: []
+Missing in en: []
+Dictionary key counts: kk=107, ru=107, en=107
+Dictionary key sets match: true
+Result: PASS
+
+git diff --check
+warning: in the working copy of 'tsis-01/ai-evidence.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tsis-01/design/wireframe-desktop.puml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tsis-01/design/wireframe-mobile.puml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tsis-01/report.md', LF will be replaced by CRLF the next time Git touches it
+git diff --check: PASS (exit 0; no whitespace errors)
 ```
 
 ### 7.4 Manual user test
@@ -358,16 +490,18 @@ With at least one other person. Their role, not their name.
 | --- | --- | --- | --- |
 | | | | |
 
+No second-person manual user test has been performed; this remains pending.
+
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | NOT VERIFIED — deployment pending | Site was tested only over local HTTP. No public HTTPS URL, certificate or hosted behavior was tested. |
+| Input validation | PASS — local behavior verified | Browser tests rejected empty and whitespace-only input and 501 characters; accepted valid input and 500 characters. A literal `<img ...>` remained text; validation caused no network request. |
+| Secret handling | No credentials found in reviewed source; scan limited | Exchange 3 source scan found no credential patterns or listed private data. No specialist secret scanner was available. |
+| Authentication (`none`, or the threat model) | None; not applicable to this static public portfolio | No authentication or private user area exists in the source; there is no server-side account or session data. |
+| Graceful failure | PASS for translation-file failure; true JavaScript-disabled mode NOT RUN | Blocking `translations.js` displayed an explanation, disabled language/message controls and retained static content and GitHub access. Exchange 3 T-19 could not create a JavaScript-disabled browser context. |
+| Backup of source files | Partial; current worktree changes are uncommitted | Git history preserves CP1, CP2 and the original CP3 prototype (`91082c1`, `9c71fa4`, `8eb08a6`). Current report/source changes are uncommitted relative to project branch HEAD `8eb08a6`; no separate backup was verified. |
 
 ---
 
@@ -379,10 +513,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | The TSIS #01 handout/assignment requirements and acceptance criteria were supplied in Exchange 1; later prompts reiterated the multilingual, responsive, privacy and static-hosting requirements. |
+| Repository map | Repository `Darics3/se-practice`; assignment under `tsis-01/` with `report.md`, `ai-evidence.md`, `AI_USAGE.md`, `submission.yml`, `site/`, `design/`, `evidence/` and `tests/`. |
+| Constraints | Truthful public content; omit student ID, phone, address, grades, documents and credentials; Kazakh/Russian/English; responsive desktop/mobile; free/static hosting intended; no paid services, external dependencies, backend, tracking or private data; do not commit, push or deploy during QA/review work. Free AI/hosting subscription status was not verified. |
+| Relevant files | Exchange 6 names `report.md`, `site/AGENTS.md`, `site/README.md`, all runtime source files (`index.html`, `app.js`, `translations.js`, `style.css`) and design documents. The review also received earlier QA/debugging results and prototype commit `8eb08a6`. |
 
 ### 8.2 The agentic review
 
@@ -390,7 +524,45 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+Perform an independent, read-only agentic review of my TSIS #01 multilingual personal portfolio before public deployment.
+
+Read report.md, site/AGENTS.md, site/README.md, all runtime source files and the design documents.
+
+Context:
+- The original prototype is preserved in commit 8eb08a6.
+- Previous QA identified two issues: untranslated SHEETS label and unnecessary geographic coordinates.
+- Both issues have been corrected and retested.
+- Localization logic has been refactored into updateLocalizedElements().
+- The website must support Kazakh, Russian and English.
+- Hosting will be on InfinityFree using HTTPS.
+- No external dependencies, backend, paid services or private data are allowed.
+
+Review:
+1. Requirements and acceptance criteria coverage.
+2. Code quality and maintainability.
+3. Translation completeness.
+4. Accessibility and responsive design.
+5. Security and privacy.
+6. Deployment readiness.
+7. Error handling and graceful degradation.
+
+Provide at least five specific, actionable recommendations grounded in the actual source code.
+
+For each recommendation, include:
+- ID
+- File and relevant line or function
+- Evidence
+- Risk or benefit
+- Proposed improvement
+- Priority
+- Verification method
+
+Distinguish actual defects from optional improvements.
+
+Do not modify any files.
+Do not commit, push or deploy.
+Do not invent defects or test results.
+Return your findings as a Markdown table followed by a concise review summary.
 ```
 
 ### 8.3 Suggestions and decisions
@@ -399,11 +571,13 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | R-01: Complete the report with traceable evidence and explicit NOT RUN states. | Accepted | Accurate documentation is needed to show what was tested and what remains pending. | Implemented in this report for Sections 1, 5.2, 6, 7 and 8. Section 9 remains pending deployment; Section 10 remains for the owner's reflection. |
+| 2 | R-02: Align the sitemap and wireframes with the website's real section IDs and navigation. | Accepted | Stale `#goals` and incomplete wireframe navigation could mislead reviewers. | Implemented in `report.md` and both wireframes. Browser navigation check T-23 clicked all six main links and confirmed each target exists. |
+| 3 | R-03: Provide an explicit fallback if `translations.js` fails to load. | Accepted | Visible controls must not appear usable when their handlers cannot initialize. | Implemented in `site/app.js`, `site/index.html` and `site/style.css`. T-28 blocked the translation request; notice appeared, interactive controls were disabled and static content/GitHub access remained. |
+| 4 | R-04: Reduce live character-count announcements for screen readers. | Rejected | No actual screen-reader defect was confirmed; the owner chose to preserve the existing live count. | No change made to the count's `aria-live` behavior. Screen-reader behavior was not tested. |
+| 5 | R-05: Clarify whether the 500-character limit counts code points or grapheme clusters. | Corrected | The existing implementation uses `Array.from(value).length`; the documented unit should match it without changing behavior. | `site/README.md` now says Unicode code points counted by `Array.from(value).length`; the algorithm is unchanged. Existing browser checks accepted 500 ASCII code points and rejected 501. |
+| 6 | R-06: Verify HTTPS and deployed behavior before launch. | Accepted | The public host and certificate cannot be verified before an HTTPS URL exists; this remains a launch gate. | Accepted and pending deployment: no deployment or deployed-site test has occurred. Section 9 remains explicitly pending; no public URL, release commit, tag or launch date is claimed. |
+| 7 | R-07: Add persistent translation-key parity testing. | Deferred | The owner deferred new testing infrastructure at this stage. | No test file or infrastructure was added. A one-off Node consistency check requested for Section 7.3 found 101 markup binding keys and no missing dictionary keys. |
 
 ---
 
@@ -413,12 +587,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | Pending — no public HTTPS deployment exists. |
+| Final commit | Pending — no launch commit created. |
+| Release tag | Pending deployment. |
+| Launch date | Pending deployment. |
+| Hosting limitations | InfinityFree is planned; no account, subdomain or hosted behavior has been verified. |
+| Known limitations | No public HTTPS URL; deployed-site checks not run; true JavaScript-disabled browser test and second-person user test remain pending. |
 
 ### 9.2 Checks on the deployed site
 
@@ -426,11 +600,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | NOT RUN | No public HTTPS deployment exists. |
+| Every navigation path | NOT RUN | No public HTTPS deployment exists. |
+| Every asset (images, fonts, styles) | NOT RUN | No public HTTPS deployment exists. |
+| Every form | NOT RUN | No public HTTPS deployment exists. |
+| Mobile layout | NOT RUN | No public HTTPS deployment exists. |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -438,7 +612,16 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| E1 | Required desktop and mobile launch screenshots are absent. No launch screenshots were created or claimed. |
+| E2 | No per-language launch screenshots are present in `evidence/`. |
+| A1 | The checker found five complete exchanges, not six. Exchange 5 has blank Phase, Tool and model, Date, and Context metadata; no refactoring-phase exchange is counted. Its prompt, response and evaluation are present. |
+| L4 | CP4 and CP5 have no recorded dates, checkpoint commit hashes or change summaries. No hashes or checkpoint submissions were invented. |
+| L10 | No deployed-site test can be executed without a public HTTPS URL. Local tests do not satisfy the deployed-site category. |
+| L11 | No second-person manual user test has been performed. |
+| L14 | The public URL, release commit, tag, launch date and deployed-site PASS/FAIL results remain pending deployment. |
+| L15 | The 400–600 word reflection is intentionally left for the owner to write. |
+
+Per instruction, `submission.yml` was not edited; its `known_fails` value remains unchanged and is not synchronized with this checker run.
 
 ---
 
