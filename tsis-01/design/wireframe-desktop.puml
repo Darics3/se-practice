@@ -1,0 +1,37 @@
+﻿@startsalt
+{
+  { Darkhan / Portfolio (#home) | KK RU EN }
+  { About (#about) | Skills (#skills) | Projects (#projects) | Journey (#journey) | Contact (#contact) | Privacy (#privacy) }
+  {
+    .
+    <b>LEARNING & ENGINEERING PORTFOLIO
+    Personal introduction and career goals
+    [Explore projects] [GitHub]
+    .
+  }
+  {
+    <b>About and education (#about)
+    Personal introduction | Academic background
+  }
+  {
+    <b>Technical skills (#skills)
+    Programming and engineering
+  }
+  {
+    <b>Selected projects (#projects)
+    { Event Seat Request Checker | Room Catalog & Booking Validation }
+  }
+  {
+    <b>Learning journey (#journey)
+    Learning journey
+  }
+  {
+    <b>Contact (#contact)
+    GitHub profile
+    Message: "________________________"
+    [Validate message]
+    Validation feedback
+  }
+  { Privacy statement (#privacy) | Footer }
+}
+@endsalt
