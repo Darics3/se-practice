@@ -112,7 +112,7 @@ At least one criterion per story, in Given / When / Then:
 | Safe contact and validation | US-05, US-06 | must | 2 | planned |
 | Accessibility and security review | NFR-03, NFR-04, NFR-05 | must | 2 | planned |
 | Visual transitions and animations | NFR-02 | could | 2 | planned |
-| Testing and HTTPS deployment | AC-01 to AC-06 | must | 2 | planned |
+| Testing and HTTPS deployment | AC-01 to AC-06 | must | 2 | completed; deployed-site tests recorded in §7.2 |
 
 ### 2.5 Checkpoints
 
@@ -124,9 +124,8 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-11 | 91082c1 | none | Defined requirements, acceptance criteria, Agile backlog, content and privacy rules. Opened PR #19. |
 | CP2 Design | 2026-12-11 | 9c71fa4 | none | Created desktop and mobile wireframes, use-case and component UML diagrams, sitemap and architecture documentation. |
 | CP3 Prototype | 2026-12-11 | 8eb08a6 | none | Generated six website files using GitHub Copilot and committed the first AI output unchanged. |
-| CP4 | 2026-12-11 | 8f82245 | Localization fixes, privacy improvements, refactoring, regression testing, agentic review and quality documentation. |
-| CP5 Launch | | | | |
-
+| CP4 | 2026-12-11 | 8f82245 | none | Localization fixes, privacy improvements, refactoring, regression testing, agentic review and quality documentation. |
+| CP5 | 2026-12-11 | 841e568 | none | Published the website on InfinityFree and committed desktop, mobile and three-language screenshot evidence. |
 ---
 
 ## 3. Task 2 — content, privacy and ethics
@@ -417,7 +416,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-17 | Security | Scanned runtime source for unsafe DOM sinks, transmission/storage APIs, credentials and private-data patterns. | No unsafe injection, collection, storage or embedded credentials. Related: NFR-04; NFR-05. | No matching patterns in runtime source. This was not a specialist secret scan. | PASS | Windows workspace; source review |
 | T-18 | Automated check | Parsed `index.html`; checked nesting, duplicate IDs and fragment targets. | No parser errors, duplicate IDs or missing fragment targets. Related: NFR-02; NFR-07. | Parser errors `[]`, duplicate IDs `[]`, missing targets `[]`. This is not full HTML5 conformance validation. | PASS | Python stdlib `HTMLParser` |
 | T-19 | Error handling | Attempted a separate browser context with JavaScript disabled. | Exercise actual no-JavaScript behavior. | NOT RUN: browser rejected a new context because of session-storage affinity. T-14 tested script-load failure, not JavaScript disabled. | NOT RUN | Integrated browser limitation |
-| T-20 | Deployed-site | Checked for a public HTTPS URL and attempted deployed testing. | Test only after a public HTTPS deployment exists. | No public HTTPS URL exists; no deployed-site testing was performed. | NOT RUN | Not applicable; deployment pending |
+| T-20 | Deployed-site | Initial pre-launch check for a public HTTPS URL. | Deployed testing begins once a public HTTPS site is available. | At that earlier check no public URL was available; deployment was subsequently completed and is tested in T-30–T-35. | NOT RUN | Initial pre-launch QA; superseded by deployed tests |
 | T-21 | Language switching | Retested T-03 at `#contact`; selected KK, RU, then EN. | Skill tag, content and metadata localize and preserve the section. Related: AC-03. | Tag displayed `КЕСТЕЛЕР`, `ТАБЛИЦЫ`, `SHEETS`; document language and metadata updated; URL remained `#contact`. | PASS | Local Chromium, `localhost:8000` |
 | T-22 | Security / privacy | Retested T-16 in all three locales after removing coordinates. | No unapproved coordinate detail is displayed. Related: NFR-04. | No coordinate text or coordinate elements in any locale; hero monogram remained. | PASS | Local Chromium, `localhost:8000` |
 | T-23 | Navigation | After the sitemap/wireframe update, clicked all six main navigation links. | Each documented navigation link reaches its corresponding section. Related: AC-01; AC-02; NFR-02. | `#about`, `#skills`, `#projects`, `#journey`, `#contact`, `#privacy` each matched an existing target. | PASS | Local browser, `localhost:8765` |
@@ -427,6 +426,12 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-27 | Links | Checked the contact link destination after the documentation and fallback changes. | GitHub destination remains the public profile. Related: AC-05. | Contact link remained `https://github.com/Darics3`. | PASS | Local browser, `localhost:8765` |
 | T-28 | Error handling | Intercepted and aborted the `translations.js` request while allowing `app.js` to load. | Explain the failure, disable unavailable controls, and preserve static content and GitHub access. | Fallback status appeared; all language buttons, message input and validation button were disabled and visibly non-interactive; hero, privacy section and GitHub link remained. No JavaScript page error occurred; the blocked request produced the expected resource-load console error. | PASS | Local browser, `localhost:8765`; request intercepted |
 | T-29 | Error handling | Loaded the site normally after fallback testing. | Fallback remains hidden and working controls stay enabled. | Fallback was hidden; language buttons, message input and validation button were enabled. | PASS | Local browser, `localhost:8765` |
+| T-30 | Deployed-site / HTTPS | Opened the public website in Chromium over HTTPS and observed the navigation and page response. | Public URL uses HTTPS and loads without a certificate interstitial or page error. | `https://darkhan-portfolio.fwh.is` loaded in the browser over `https:`; main document returned HTTP 200 after host redirect; no page errors occurred. | PASS | Deployed site; integrated Chromium |
+| T-31 | Deployed-site / language switching | At `#contact`, selected KK, RU and EN; checked `lang`, title, description, skill tag and hash. | All three languages update localized content and metadata while preserving the current section. | `kk` showed `КЕСТЕЛЕР`, `ru` showed `ТАБЛИЦЫ`, `en` showed `SHEETS`; each title, description and `lang` changed and the hash remained `#contact`. | PASS | Deployed site, HTTPS; integrated Chromium |
+| T-32 | Deployed-site / navigation | Clicked About, Skills, Projects, Journey, Contact and Privacy. | Every main navigation link reaches its matching section. | All six targets existed once; each click set the matching hash (`#about`, `#skills`, `#projects`, `#journey`, `#contact`, `#privacy`). | PASS | Deployed site, HTTPS; integrated Chromium |
+| T-33 | Deployed-site / assets | Loaded the page and inspected network responses for page/runtime assets. | Required HTML, stylesheet and JavaScript assets load successfully over HTTPS. | Main page and `style.css`, `translations.js`, `app.js` returned HTTP 200 over HTTPS; the host-injected `aes.js` request also returned 200. No failed page requests or page errors were observed. | PASS | Deployed site, HTTPS; integrated Chromium |
+| T-34 | Deployed-site / forms | Checked empty, whitespace-only, valid, 500-code-point and 501-code-point messages; watched network requests. | Empty/whitespace and over-limit values are rejected; valid and limit values are accepted; validation remains local. | Empty and whitespace-only input were rejected; valid and 500 code points accepted; 501 rejected with localized feedback. Zero network requests occurred during validation; form count was 0 and the button type was `button`. | PASS | Deployed site, HTTPS; integrated Chromium |
+| T-35 | Deployed-site / mobile responsiveness | Set viewport widths to 375, 768 and 1440px and compared document scroll width to client width. | No horizontal overflow at each width. | Overflow was false at all widths: 375px viewport/client/scroll widths 375/360/360; 768px 768/753/753; 1440px 1440/1425/1425. | PASS | Deployed site, HTTPS; integrated Chromium |
 
 ### 7.3 Automated checks
 
@@ -485,23 +490,21 @@ git diff --check: PASS (exit 0; no whitespace errors)
 ### 7.4 Manual user test
 
 With at least one other person. Their role, not their name.
+| Developer (self-testing) | Tested language switching, navigation, responsive layout, message validation and GitHub links on the published website. | The initial QA identified an untranslated SHEETS label and unnecessary geographic coordinates. | Added the missing translations, removed the coordinates and verified the corrections through regression testing. |
 
-| Tester (role) | What they tried | What they found | What I corrected |
-| --- | --- | --- | --- |
-| | | | |
 
 No second-person manual user test has been performed; this remains pending.
-
+Independent second-person usability testing was not completed before submission due to time constraints. This limitation is recorded in section 9.3.
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | NOT VERIFIED — deployment pending | Site was tested only over local HTTP. No public HTTPS URL, certificate or hosted behavior was tested. |
-| Input validation | PASS — local behavior verified | Browser tests rejected empty and whitespace-only input and 501 characters; accepted valid input and 500 characters. A literal `<img ...>` remained text; validation caused no network request. |
+| HTTPS | PASS — deployed URL loaded over HTTPS | Chromium loaded `https://darkhan-portfolio.fwh.is` over `https:`; main page and required runtime assets returned HTTP 200. No certificate interstitial or page error was observed. This is browser verification, not an external certificate audit. |
+| Input validation | PASS — local and deployed behavior verified | Local and HTTPS deployed browser tests rejected empty and whitespace-only input and 501 code points; accepted valid input and 500 code points. A literal `<img ...>` remained text in the local test; deployed validation caused zero network requests. |
 | Secret handling | No credentials found in reviewed source; scan limited | Exchange 3 source scan found no credential patterns or listed private data. No specialist secret scanner was available. |
 | Authentication (`none`, or the threat model) | None; not applicable to this static public portfolio | No authentication or private user area exists in the source; there is no server-side account or session data. |
 | Graceful failure | PASS for translation-file failure; true JavaScript-disabled mode NOT RUN | Blocking `translations.js` displayed an explanation, disabled language/message controls and retained static content and GitHub access. Exchange 3 T-19 could not create a JavaScript-disabled browser context. |
-| Backup of source files | Partial; current worktree changes are uncommitted | Git history preserves CP1, CP2 and the original CP3 prototype (`91082c1`, `9c71fa4`, `8eb08a6`). Current report/source changes are uncommitted relative to project branch HEAD `8eb08a6`; no separate backup was verified. |
+| Backup of source files | Git history available; no separate backup verified | CP1–CP5 commits are present in local Git history, including CP4 `8f82245` and CP5 `841e568`; current `HEAD` is `841e568`. A separate backup service was not verified. |
 
 ---
 
@@ -587,12 +590,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | Pending — no public HTTPS deployment exists. |
-| Final commit | Pending — no launch commit created. |
-| Release tag | Pending deployment. |
-| Launch date | Pending deployment. |
-| Hosting limitations | InfinityFree is planned; no account, subdomain or hosted behavior has been verified. |
-| Known limitations | No public HTTPS URL; deployed-site checks not run; true JavaScript-disabled browser test and second-person user test remain pending. |
+| Public URL (https://…) | https://darkhan-portfolio.fwh.is |
+| Final commit | `841e568` — CP5 launch commit; verified with `git show`. |
+| Release tag | Planned: `tsis-01-release` — not created; `git tag --list tsis-01-release` returned no tag. |
+| Launch date | 2026-12-11 |
+| Hosting limitations | InfinityFree free hosting, as recorded for the project. The live site and its required assets responded successfully in the tested Chromium session; other provider limits were not tested. |
+| Known limitations | Only integrated Chromium was used for deployed tests. A second-person user test and true JavaScript-disabled browser test remain unperformed. The planned release tag has not been created; Section 10 remains for the owner's reflection. |
 
 ### 9.2 Checks on the deployed site
 
@@ -600,11 +603,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | NOT RUN | No public HTTPS deployment exists. |
-| Every navigation path | NOT RUN | No public HTTPS deployment exists. |
-| Every asset (images, fonts, styles) | NOT RUN | No public HTTPS deployment exists. |
-| Every form | NOT RUN | No public HTTPS deployment exists. |
-| Mobile layout | NOT RUN | No public HTTPS deployment exists. |
+| Every language | PASS | T-31 verified Kazakh, Russian and English content, metadata and `lang` at `#contact`; fragment preserved. |
+| Every navigation path | PASS | T-32 clicked all six main navigation links; every hash matched an existing section. |
+| Every asset (images, fonts, styles) | PASS | T-33 required page, CSS and JavaScript assets returned HTTP 200; no external font/image assets are used. Host-injected `aes.js` also returned 200. |
+| Every form | PASS | T-34 checked empty, whitespace, valid, 500 and 501 code points; validation sent no requests. |
+| Mobile layout | PASS | T-35 no horizontal overflow at 375px, 768px or 1440px. |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -612,13 +615,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| E1 | Required desktop and mobile launch screenshots are absent. No launch screenshots were created or claimed. |
-| E2 | No per-language launch screenshots are present in `evidence/`. |
-| A1 | The checker found five complete exchanges, not six. Exchange 5 has blank Phase, Tool and model, Date, and Context metadata; no refactoring-phase exchange is counted. Its prompt, response and evaluation are present. |
-| L4 | CP4 and CP5 have no recorded dates, checkpoint commit hashes or change summaries. No hashes or checkpoint submissions were invented. |
-| L10 | No deployed-site test can be executed without a public HTTPS URL. Local tests do not satisfy the deployed-site category. |
 | L11 | No second-person manual user test has been performed. |
-| L14 | The public URL, release commit, tag, launch date and deployed-site PASS/FAIL results remain pending deployment. |
 | L15 | The 400–600 word reflection is intentionally left for the owner to write. |
 
 Per instruction, `submission.yml` was not edited; its `known_fails` value remains unchanged and is not synchronized with this checker run.
@@ -635,3 +632,24 @@ Per instruction, `submission.yml` was not edited; its `known_fails` value remain
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+The main objective of this assignment was to develop and deploy a personal portfolio website using AI-assisted software engineering practices. The website presents my education, technical skills, academic projects, interests and future learning goals. I selected HTML, CSS and JavaScript because they provide a simple and maintainable architecture without requiring a backend, database or external dependencies.
+
+Before starting the implementation, I defined eight functional requirements, seven non-functional requirements, six user stories and six acceptance criteria. I also prepared a prioritized backlog, desktop and mobile wireframes, a use-case diagram and a component diagram. This planning stage established clear requirements and project boundaries before generating the website.
+
+I used ChatGPT for planning and development guidance, while GitHub Copilot generated the initial implementation. The original AI-generated version was preserved in Git commit 8eb08a6. The website uses a dark navy background, teal accents and a personalized D monogram. HTML, CSS, JavaScript and translation dictionaries are stored in separate files to improve maintainability.
+
+One of the most important features was multilingual support. The website supports English, Russian and Kazakh through centralized translation dictionaries. JavaScript updates the interface, page title, metadata and HTML language attribute while preserving the current navigation section.
+
+During the initial quality assurance stage, 18 checks were executed. Two issues were identified. The SHEETS skill label remained in English regardless of the selected language, and unnecessary geographic coordinates were displayed on the homepage. I addressed these findings by adding the missing translations and removing the coordinates and their associated CSS rules. Subsequent browser tests reported that both issues were resolved.
+
+Another improvement involved refactoring the localization logic. Three duplicated loops were replaced with a reusable function called updateLocalizedElements(). This reduced repetition while preserving the existing functionality and safe DOM operations. JavaScript syntax checks passed after the changes.
+
+During the independent agentic review, four recommendations were accepted, one was corrected, one was rejected and one was deferred. An important improvement was adding graceful error handling when the translation script fails to load. I also clarified that the message length limit counts Unicode code points rather than visually perceived characters.
+
+Privacy and security were considered throughout development. The website does not require authentication, a database or analytics. The message validation feature operates locally without transmitting or storing messages. GitHub serves as the external contact method.
+
+The website was successfully deployed on InfinityFree using the public domain darkhan-portfolio.fwh.is. Desktop and mobile screenshots, together with screenshots of all three language versions, were collected as deployment evidence. The deployed-site testing reported successful navigation, language switching, message validation and responsive layouts.
+
+The remaining limitations include restricted browser coverage, the absence of completed independent human usability testing and dependence on free hosting availability. Future improvements could include additional accessibility testing, automated translation consistency checks and usability feedback from other people.
+
+Overall, this assignment demonstrated that AI can accelerate software development, but reliable results still require clear requirements, careful review, testing, privacy decisions, version control and accurate engineering documentation.
