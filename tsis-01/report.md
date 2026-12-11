@@ -1,8 +1,8 @@
 # TSIS #01 — Report: Vibe-Coded Personal Website
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Darkhan
+**Group:** Monday 16:00-19:00
+**Date:** 2026-12-11
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -121,7 +121,7 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
+| CP1 Requirements | 2026-12-11 | 91082c1 | none | Defined requirements, acceptance criteria, Agile backlog, content and privacy rules. Opened PR #19. |
 | CP2 Design | | | | |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
@@ -190,29 +190,38 @@ The website will provide a link to my public GitHub profile as a professional co
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+Home (index.html)
+├── Introduction (#home)
+├── About and Education (#about)
+├── Technical Skills (#skills)
+├── Selected Projects (#projects)
+├── Interests and Future Goals (#goals)
+├── Contact and Message Validation (#contact)
+└── Privacy Statement (#privacy)
+
+Global language switch: KK / RU / EN
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | design/wireframe-desktop.puml |
+| Mobile | design/wireframe-mobile.puml |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | use-case | design/use-case.puml |
+| Structure | component | design/component.puml |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | A static single-page website with semantic HTML sections, responsive CSS, a JavaScript UI controller and a separate translation dictionary. |
+| Navigation | Anchor links connect the navigation menu to the corresponding page sections. The same navigation structure is available on desktop and mobile. |
+| Language switching | JavaScript loads the selected Kazakh, Russian or English translation dictionary and updates visible text, validation messages, page title, metadata and the HTML lang attribute without changing the current section. |
+| Storage | No database, authentication, message storage or personal data collection. The message form validates input locally without sending it to a server. |
 
 ### 4.4 Design decisions
 
@@ -220,8 +229,10 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Use vanilla HTML, CSS and JavaScript. | React with a build system. | Fewer dependencies and simpler static deployment, but UI behaviour must be implemented manually. |
+| 2 | Use a single-page website with a separate translation dictionary. | Separate HTML pages for every language. | Less duplicated markup and simpler language switching, but translation keys must remain consistent. |
+| 3 | Provide GitHub contact and local message validation. | A backend contact form with email delivery. | Avoids storing visitor information and server credentials, but the demonstration cannot deliver messages. |
+| 4 | Use original CSS and system fonts. | Download a portfolio template and external font library. | Reduces licence and dependency concerns, but requires designing the layout manually. |
 
 ### 4.5 Reused components
 
@@ -230,7 +241,8 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| none | No external website templates, CSS frameworks, downloaded fonts or third-party libraries are planned. | n/a |
+
 
 ---
 

@@ -1,0 +1,35 @@
+﻿@startsalt
+{
+  { Darkhan | KK RU EN }
+  { Home | About }
+  { Projects | Contact }
+  .
+  <b>LEARNING & ENGINEERING
+  Personal introduction
+  [Explore projects]
+  [GitHub]
+  .
+  <b>Education
+  Academic background
+  .
+  <b>Skills
+  Technical experience
+  .
+  <b>Projects
+  Project 1
+  Project 2
+  Project 3
+  .
+  <b>Interests and goals
+  Learning journey
+  .
+  <b>Contact
+  GitHub profile
+  Message: "____________"
+  [Validate message]
+  Validation feedback
+  .
+  Privacy statement
+  Footer
+}
+@endsalt

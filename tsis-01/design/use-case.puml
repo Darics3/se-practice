@@ -1,0 +1,29 @@
+﻿@startuml
+title Personal Portfolio - Use Case Diagram
+left to right direction
+
+actor Visitor
+
+rectangle "Personal Portfolio" {
+  usecase "View personal profile" as UC1
+  usecase "Explore education and skills" as UC2
+  usecase "Explore projects" as UC3
+  usecase "Switch language" as UC4
+  usecase "Navigate sections" as UC5
+  usecase "Open GitHub profile" as UC6
+  usecase "Validate sample message" as UC7
+  usecase "View privacy information" as UC8
+  usecase "Display validation feedback" as UC9
+}
+
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+Visitor --> UC4
+Visitor --> UC5
+Visitor --> UC6
+Visitor --> UC7
+Visitor --> UC8
+
+UC7 ..> UC9 : <<include>>
+@enduml

@@ -1,0 +1,34 @@
+﻿@startuml
+title Personal Portfolio - Component Diagram
+
+actor Visitor
+
+package "Browser" {
+  component "HTML page\nindex.html" as HTML
+  component "Responsive styles\nstyle.css" as CSS
+  component "UI controller\napp.js" as JS
+  component "Translation dictionary\ntranslations.js" as LANG
+  component "Local message validation" as VALID
+}
+
+cloud "InfinityFree HTTPS Hosting" as HOST
+cloud "GitHub public profile" as GITHUB
+
+Visitor --> HTML
+HTML --> CSS
+HTML --> JS
+JS --> LANG
+JS --> VALID
+JS --> HTML : update text and metadata
+HTML --> GITHUB : external contact link
+HOST --> HTML : serve static files
+HOST --> CSS
+HOST --> JS
+HOST --> LANG
+
+note bottom of VALID
+No message transmission.
+No personal data storage.
+end note
+
+@enduml
